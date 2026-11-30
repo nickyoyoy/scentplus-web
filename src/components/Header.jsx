@@ -6,6 +6,8 @@ import {
   MenuIcon,
   CloseIcon,
   WhatsAppIcon,
+  InstagramIcon,
+  TikTokIcon,
 } from './Icons';
 import { STORE_CONFIG } from '../config/store';
 
@@ -246,6 +248,28 @@ export default function Header({
                 Bantuan CS
               </button>
             </li>
+            <li className="flex items-center gap-3 pl-3 border-l border-[var(--color-border-subtle)]">
+              <a
+                href="https://www.instagram.com/scentplusofficial/"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Instagram @scentplusofficial"
+                className="text-[var(--color-ink-600)] hover:text-pink-600 transition-colors"
+              >
+                <InstagramIcon className="w-4 h-4" />
+                <span className="sr-only">Instagram @scentplusofficial</span>
+              </a>
+              <a
+                href="https://www.tiktok.com/@scentplus"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="TikTok @scentplus"
+                className="text-[var(--color-ink-600)] hover:text-[var(--color-ink-950)] transition-colors"
+              >
+                <TikTokIcon className="w-4 h-4" />
+                <span className="sr-only">TikTok @scentplus</span>
+              </a>
+            </li>
           </ul>
         </nav>
       </div>
@@ -330,6 +354,27 @@ export default function Header({
               >
                 <WhatsAppIcon className="w-4 h-4" />
                 <span>Konsultasi via WhatsApp CS</span>
+              </a>
+            </li>
+            <li className="mt-2 pt-2 border-t border-[var(--color-surface-100)] flex items-center justify-around gap-2 text-xs font-semibold text-[var(--color-ink-800)]">
+              <a
+                href="https://www.instagram.com/scentplusofficial/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 py-1.5 px-3 rounded-lg hover:bg-[var(--color-surface-100)] text-[var(--color-ink-700)] hover:text-pink-600 transition-colors"
+              >
+                <InstagramIcon className="w-4 h-4 text-pink-600" />
+                <span>@scentplusofficial</span>
+              </a>
+              <span className="text-[var(--color-border-subtle)]">&bull;</span>
+              <a
+                href="https://www.tiktok.com/@scentplus"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 py-1.5 px-3 rounded-lg hover:bg-[var(--color-surface-100)] text-[var(--color-ink-700)] hover:text-[var(--color-ink-950)] transition-colors"
+              >
+                <TikTokIcon className="w-4 h-4 text-[var(--color-ink-950)]" />
+                <span>@scentplus</span>
               </a>
             </li>
           </ul>

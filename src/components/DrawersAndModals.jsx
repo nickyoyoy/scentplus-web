@@ -714,8 +714,9 @@ const INFO_CONTENT = {
   tentang: {
     title: 'Tentang SCENTPLUS',
     body: [
-      'Scentplus adalah rumah parfum Indonesia yang menghadirkan koleksi Extrait de Parfum dengan karakter aroma kuat, modern, dan dirancang untuk ketahanan 8 hingga 12 jam.',
-      'Setiap varian mulai dari Staycation, Pro Player, Mr. Crush, Dominant, hingga BC Series diracik untuk menemani aktivitas harian maupun momen spesial Anda.',
+      'Scentplus adalah human conscious fragrance brand asal Indonesia yang menghadirkan koleksi Extrait de Parfum dengan karakter aroma kuat, modern, dan dirancang untuk ketahanan 8 hingga 12 jam.',
+      'Setiap varian mulai dari Staycation, Dominant Wild, Side Effect Wild, 925 Signature, hingga BC Series diracik untuk menemani aktivitas harian maupun momen spesial Anda.',
+      'Ikuti akun media sosial resmi kami di Instagram @scentplusofficial dan TikTok @scentplus untuk informasi peluncuran varian terbaru dan penawaran eksklusif.',
     ],
   },
   faq: {
@@ -736,11 +737,13 @@ const INFO_CONTENT = {
     ],
   },
   bantuan: {
-    title: 'Bantuan CS WACommerce',
+    title: 'Bantuan CS WACommerce & Media Resmi',
     body: [
       `Jam layanan CS Scentplus: ${STORE_CONFIG.csHours}.`,
       `WhatsApp Resmi: ${STORE_CONFIG.whatsappCsDisplay}`,
       `Email: ${STORE_CONFIG.email}`,
+      `Instagram: @scentplusofficial`,
+      `TikTok: @scentplus`,
       `Alamat Kantor: ${STORE_CONFIG.address}`,
       `Operasional: ${STORE_CONFIG.location}`,
     ],

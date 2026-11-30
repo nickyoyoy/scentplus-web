@@ -3,7 +3,7 @@
 
 export const STORE_CONFIG = {
   brandName: 'SCENTPLUS',
-  tagline: 'Extrait de Parfum dengan karakter aroma memikat dan tahan lama.',
+  tagline: 'Human conscious fragrance brand. Extrait de Parfum dengan karakter aroma memikat dan tahan lama.',
   // Format internasional tanpa tanda '+' atau spasi (contoh: 6281111859631)
   whatsappCsNumber: '6281111859631',
   whatsappCsDisplay: '+62 811-1185-9631',
@@ -11,12 +11,26 @@ export const STORE_CONFIG = {
   email: 'scentplusparfume@gmail.com',
   location: 'Kota Cirebon, Jawa Barat',
   address: 'CSB Mall, Ruko Orange Blossom, Jl. DR. Cipto Mangunkusumo No.12, Pekiringan, Kec. Kesambi, Kota Cirebon, Jawa Barat 45131',
+  socials: [
+    {
+      name: 'Instagram',
+      handle: '@scentplusofficial',
+      username: 'scentplusofficial',
+      url: 'https://www.instagram.com/scentplusofficial/',
+    },
+    {
+      name: 'TikTok',
+      handle: '@scentplus',
+      username: 'scentplus',
+      url: 'https://www.tiktok.com/@scentplus',
+    },
+  ],
   promoCode: 'SCENT10',
   promoDiscountRate: 0.1,
   freeShippingThreshold: 250000,
   marketplaces: [
     { name: 'Shopee Official', url: 'https://shopee.co.id/search?keyword=scentplus' },
-    { name: 'TikTok Shop', url: 'https://www.tiktok.com/search?q=scentplus' },
+    { name: 'TikTok Shop', url: 'https://www.tiktok.com/@scentplus' },
   ],
 };
 

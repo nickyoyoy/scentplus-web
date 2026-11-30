@@ -1,5 +1,6 @@
 import React from 'react';
 import { STORE_CONFIG } from '../config/store';
+import { InstagramIcon, TikTokIcon } from './Icons';
 
 export default function Footer({ onOpenInfo, onSelectCategory }) {
   return (
@@ -33,6 +34,25 @@ export default function Footer({ onOpenInfo, onSelectCategory }) {
                   className="inline-flex items-center px-3 py-1.5 rounded-lg bg-white border border-[var(--color-border-subtle)] text-xs font-semibold text-[var(--color-ink-900)] hover:border-[var(--color-ink-950)]"
                 >
                   {mp.name}
+                </a>
+              ))}
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {STORE_CONFIG.socials.map((soc) => (
+                <a
+                  key={soc.name}
+                  href={soc.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[var(--color-border-subtle)] text-xs font-semibold text-[var(--color-ink-900)] hover:border-[var(--color-ink-950)] transition-colors"
+                >
+                  {soc.name === 'Instagram' ? (
+                    <InstagramIcon className="w-3.5 h-3.5 text-pink-600" />
+                  ) : (
+                    <TikTokIcon className="w-3.5 h-3.5 text-[var(--color-ink-950)]" />
+                  )}
+                  <span>{soc.handle}</span>
                 </a>
               ))}
             </div>
@@ -140,6 +160,27 @@ export default function Footer({ onOpenInfo, onSelectCategory }) {
                 </a>
               </p>
               <p className="text-xs">{STORE_CONFIG.csHours}</p>
+              <div className="pt-1.5 flex flex-wrap items-center gap-2.5 text-xs">
+                <a
+                  href="https://www.instagram.com/scentplusofficial/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[var(--color-ink-700)] hover:text-pink-600 transition-colors"
+                >
+                  <InstagramIcon className="w-3.5 h-3.5 text-pink-600" />
+                  <span>@scentplusofficial</span>
+                </a>
+                <span className="text-[var(--color-border-subtle)]">&bull;</span>
+                <a
+                  href="https://www.tiktok.com/@scentplus"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[var(--color-ink-700)] hover:text-[var(--color-ink-950)] transition-colors"
+                >
+                  <TikTokIcon className="w-3.5 h-3.5 text-[var(--color-ink-950)]" />
+                  <span>@scentplus</span>
+                </a>
+              </div>
             </address>
           </div>
         </div>
