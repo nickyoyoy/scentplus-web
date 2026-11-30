@@ -239,15 +239,6 @@ export default function Header({
                 FAQ &amp; Garansi
               </button>
             </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => onOpenInfo('bantuan')}
-                className="py-2 hover:text-[var(--color-ink-950)] transition-colors"
-              >
-                Bantuan CS
-              </button>
-            </li>
             <li className="flex items-center gap-3 pl-3 border-l border-[var(--color-border-subtle)]">
               <a
                 href="https://www.instagram.com/scentplusofficial/"

@@ -75,19 +75,19 @@ export default function Footer({ onOpenInfo, onSelectCategory }) {
               <li>
                 <button
                   type="button"
-                  onClick={() => onSelectCategory('him')}
+                  onClick={() => onSelectCategory('signature')}
                   className="hover:text-[var(--color-ink-950)]"
                 >
-                  For Him
+                  Signature &amp; Wild
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => onSelectCategory('her')}
+                  onClick={() => onSelectCategory('night')}
                   className="hover:text-[var(--color-ink-950)]"
                 >
-                  For Her
+                  Date &amp; Night
                 </button>
               </li>
               <li>

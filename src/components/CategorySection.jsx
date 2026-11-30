@@ -7,15 +7,10 @@ const CATEGORY_STYLES = {
     halo: 'bg-[#C4E4D6]/65',
     badge: 'text-[#153E30]',
   },
-  him: {
+  signature: {
     bg: 'from-[#E7F0F7] to-[#F3F7FB]',
     halo: 'bg-[#C3D8EA]/65',
     badge: 'text-[#1D3B55]',
-  },
-  her: {
-    bg: 'from-[#F9E9EC] to-[#FDF5F6]',
-    halo: 'bg-[#EBCAD1]/65',
-    badge: 'text-[#6B2B3A]',
   },
   night: {
     bg: 'from-[#EFEBF8] to-[#F7F5FC]',
