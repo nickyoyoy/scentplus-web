@@ -9,9 +9,16 @@ export default function Footer({ onOpenInfo, onSelectCategory }) {
           <div className="md:col-span-5">
             <a
               href="#beranda"
-              className="font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-tight text-[var(--color-ink-950)]"
+              className="inline-flex items-center gap-2.5 font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-tight text-[var(--color-ink-950)]"
             >
-              SCENTPLUS
+              <img
+                src="/images/scentplus-logo-dark.png"
+                alt="Logo Emblem Scentplus"
+                width="28"
+                height="28"
+                className="w-7 h-7 object-contain"
+              />
+              <span>SCENTPLUS</span>
             </a>
             <p className="mt-2.5 text-sm text-[var(--color-ink-700)] leading-relaxed max-w-sm">
               {STORE_CONFIG.tagline} Pemesanan cepat via CS WhatsApp resmi dan official store marketplace.

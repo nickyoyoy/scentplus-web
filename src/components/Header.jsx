@@ -89,16 +89,23 @@ export default function Header({
             </div>
           </div>
 
-          {/* Centered Brand Wordmark */}
+          {/* Centered Brand Wordmark with Official Emblem */}
           <a
             href="#beranda"
             onClick={() => {
               onResetFilters();
               setMobileMenuOpen(false);
             }}
-            className="font-[family-name:var(--font-display)] text-2xl sm:text-[26px] font-extrabold tracking-tight text-[var(--color-ink-950)] hover:text-[var(--color-accent-900)] transition-colors"
+            className="inline-flex items-center gap-2 sm:gap-2.5 font-[family-name:var(--font-display)] text-2xl sm:text-[26px] font-extrabold tracking-tight text-[var(--color-ink-950)] hover:text-[var(--color-accent-900)] transition-colors group"
           >
-            SCENTPLUS
+            <img
+              src="/images/scentplus-logo-dark.png"
+              alt="Logo Emblem Scentplus"
+              width="32"
+              height="32"
+              className="w-7 h-7 sm:w-8 sm:h-8 object-contain transition-transform duration-300 group-hover:scale-110"
+            />
+            <span>SCENTPLUS</span>
           </a>
 
           {/* Right Utility Actions */}
