@@ -15,7 +15,6 @@ export const STORE_CONFIG = {
   freeShippingThreshold: 250000,
   marketplaces: [
     { name: 'Shopee Official', url: 'https://shopee.co.id/search?keyword=scentplus' },
-    { name: 'Tokopedia Official', url: 'https://www.tokopedia.com/search?st=product&q=scentplus' },
     { name: 'TikTok Shop', url: 'https://www.tiktok.com/search?q=scentplus' },
   ],
 };
