@@ -205,7 +205,7 @@ export default function HeroSection({
               <span>
                 {selectedItem
                   ? `${selectedItem.product.name} · 50ml`
-                  : `${lineup.length} Parfum 50ml · Klik botol untuk detail`}
+                  : 'Klik botol untuk detail'}
               </span>
             </div>
 
