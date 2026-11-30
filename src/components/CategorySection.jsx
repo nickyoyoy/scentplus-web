@@ -1,0 +1,141 @@
+import React from 'react';
+import { ArrowRightIcon } from './Icons';
+
+const CATEGORY_STYLES = {
+  flagship: {
+    bg: 'from-[#E6F4EE] to-[#F4FAF7]',
+    halo: 'bg-[#C4E4D6]/65',
+    badge: 'text-[#153E30]',
+  },
+  him: {
+    bg: 'from-[#E7F0F7] to-[#F3F7FB]',
+    halo: 'bg-[#C3D8EA]/65',
+    badge: 'text-[#1D3B55]',
+  },
+  her: {
+    bg: 'from-[#F9E9EC] to-[#FDF5F6]',
+    halo: 'bg-[#EBCAD1]/65',
+    badge: 'text-[#6B2B3A]',
+  },
+  night: {
+    bg: 'from-[#EFEBF8] to-[#F7F5FC]',
+    halo: 'bg-[#D5CAE9]/65',
+    badge: 'text-[#3D2E63]',
+  },
+  'bc-series': {
+    bg: 'from-[#F6F0E3] to-[#FBF8F2]',
+    halo: 'bg-[#E6D7BA]/65',
+    badge: 'text-[#5A4520]',
+  },
+};
+
+export default function CategorySection({
+  categories,
+  categoryCounts,
+  activeCategory,
+  onSelectCategory,
+  onResetAll,
+}) {
+  return (
+    <section id="kategori" className="py-5 sm:py-7">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-bold text-[var(--color-ink-950)]">
+              Kategori Populer
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onResetAll}
+            className="inline-flex items-center gap-2 min-h-11 pl-4 pr-1.5 py-1 rounded-full bg-[var(--color-ink-950)] text-white text-xs sm:text-sm font-semibold hover:bg-[var(--color-accent-900)] transition-colors shrink-0"
+          >
+            <span>{activeCategory === 'all' ? 'Lihat Semua' : 'Reset Kategori'}</span>
+            <span className="w-7 h-7 rounded-full bg-white text-[var(--color-ink-950)] flex items-center justify-center">
+              <ArrowRightIcon className="w-3.5 h-3.5" />
+            </span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+          {categories.map((cat, idx) => {
+            const isSelected = activeCategory === cat.id;
+            const count = categoryCounts[cat.id] || 0;
+            const style = CATEGORY_STYLES[cat.id] || CATEGORY_STYLES.flagship;
+
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => onSelectCategory(cat.id)}
+                aria-pressed={isSelected}
+                className={`group relative overflow-hidden rounded-[22px] p-4 sm:p-5 text-left transition-all duration-300 border-2 bg-gradient-to-br ${style.bg} ${
+                  isSelected
+                    ? 'border-[var(--color-ink-950)] shadow-[0_14px_28px_rgba(17,19,21,0.12)] -translate-y-1'
+                    : 'border-transparent hover:border-black/15 hover:shadow-[0_12px_24px_rgba(17,19,21,0.08)] hover:-translate-y-1'
+                }`}
+              >
+                {/* Top Row: Count Pill & Active Dot */}
+                <div className="relative z-10 flex items-center justify-between gap-2 mb-2">
+                  <span
+                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/85 ${style.badge}`}
+                  >
+                    {count} Varian
+                  </span>
+                  {isSelected ? (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[var(--color-ink-950)]">
+                      <span className="w-2 h-2 rounded-full bg-[var(--color-accent-900)]" />
+                      Aktif
+                    </span>
+                  ) : (
+                    <span className="w-7 h-7 rounded-full bg-white/80 text-[var(--color-ink-950)] flex items-center justify-center opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+                      <ArrowRightIcon className="w-3.5 h-3.5" />
+                    </span>
+                  )}
+                </div>
+
+                {/* Floating Bottle Stage with Studio Halo & Dynamic Shadow */}
+                <div className="relative h-28 sm:h-32 flex flex-col items-center justify-center my-1">
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute w-24 h-24 rounded-full blur-xl transition-transform duration-500 group-hover:scale-125 ${style.halo}`}
+                  />
+
+                  <div
+                    className="animate-cat-float relative z-10 transition-transform duration-300 group-hover:-translate-y-2 group-hover:scale-110 group-hover:rotate-2"
+                    style={{ animationDelay: `${idx * 0.65}s` }}
+                  >
+                    <img
+                      src={cat.image}
+                      alt={cat.alt}
+                      width="110"
+                      height="110"
+                      loading="lazy"
+                      className="w-22 h-24 sm:w-24 sm:h-28 object-contain drop-shadow-[0_14px_16px_rgba(17,19,21,0.18)]"
+                    />
+                  </div>
+
+                  <div
+                    aria-hidden="true"
+                    className="animate-cat-shadow w-14 h-2 rounded-full bg-black/25 blur-[3px] -mt-1"
+                    style={{ animationDelay: `${idx * 0.65}s` }}
+                  />
+                </div>
+
+                {/* Category Name & Subtitle */}
+                <div className="relative z-10 mt-2">
+                  <p className="font-[family-name:var(--font-display)] text-base font-extrabold text-[var(--color-ink-950)] leading-tight">
+                    {cat.name}
+                  </p>
+                  <p className="text-xs text-[var(--color-ink-600)] mt-0.5 line-clamp-1">
+                    {cat.subtitle}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

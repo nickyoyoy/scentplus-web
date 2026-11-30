@@ -1,0 +1,145 @@
+import React, { useState } from 'react';
+import { HeartIcon, PlusIcon, MinusIcon } from './Icons';
+import { formatRupiah } from '../config/store';
+
+export default function ProductCard({
+  product,
+  getCartQty,
+  isWishlisted,
+  onAdd,
+  onDecrease,
+  onToggleWishlist,
+  onInspect,
+}) {
+  const [selectedIndex, setSelectedIndex] = useState(product.variants.length - 1);
+  const activeVariant = product.variants[selectedIndex] || product.variants[0];
+  const quantity = getCartQty(product.id, activeVariant.size);
+
+  return (
+    <article className="group bg-white rounded-2xl border border-[var(--color-border-subtle)] p-3.5 flex flex-col justify-between transition-shadow hover:shadow-[0_10px_24px_rgba(17,19,21,0.07)]">
+      <div>
+        {/* Clean Light Bottle Stage */}
+        <div className="relative aspect-square rounded-xl bg-[var(--color-surface-50)] overflow-hidden mb-3 flex items-center justify-center p-3">
+          <button
+            type="button"
+            onClick={() => onInspect(product, activeVariant)}
+            className="w-full h-full flex items-center justify-center"
+            aria-label={`Lihat detail aroma ${product.name}`}
+          >
+            <img
+              src={activeVariant.image || product.image}
+              alt={`${product.name} ${activeVariant.size}`}
+              width="240"
+              height="240"
+              loading="lazy"
+              className="w-full h-full object-contain drop-shadow-[0_10px_14px_rgba(17,19,21,0.12)] transition-transform duration-300 group-hover:scale-[1.04]"
+            />
+          </button>
+
+          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-white/95 border border-[var(--color-border-subtle)] text-[11px] font-semibold text-[var(--color-ink-700)]">
+            {product.gender}
+          </span>
+
+          <button
+            type="button"
+            onClick={() => onToggleWishlist(product.id)}
+            aria-label={
+              isWishlisted
+                ? `Hapus ${product.name} dari favorit`
+                : `Simpan ${product.name} ke favorit`
+            }
+            aria-pressed={isWishlisted}
+            className={`absolute top-1.5 right-1.5 w-11 h-11 rounded-full flex items-center justify-center transition-colors ${
+              isWishlisted
+                ? 'bg-[#C53030] text-white'
+                : 'bg-white/95 text-[var(--color-ink-700)] hover:text-[#C53030]'
+            }`}
+          >
+            <HeartIcon filled={isWishlisted} className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Product Title & Notes Link */}
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="text-[15px] font-bold text-[var(--color-ink-950)] leading-snug">
+            {product.name}
+          </h3>
+          <button
+            type="button"
+            onClick={() => onInspect(product, activeVariant)}
+            className="text-xs font-semibold text-[var(--color-accent-900)] underline underline-offset-2 hover:text-[var(--color-ink-950)] shrink-0"
+          >
+            Notes
+          </button>
+        </div>
+
+        <p className="text-xs text-[var(--color-ink-600)] mt-0.5 line-clamp-1">
+          {product.scentFamily}
+        </p>
+
+        {/* Compact Size Chips */}
+        <div className="mt-2.5 flex flex-wrap gap-1" role="group" aria-label={`Pilih ukuran ${product.name}`}>
+          {product.variants.map((variant, idx) => {
+            const isSelected = idx === selectedIndex;
+            return (
+              <button
+                key={variant.size}
+                type="button"
+                onClick={() => setSelectedIndex(idx)}
+                aria-pressed={isSelected}
+                className={`min-h-7 px-2 rounded-md text-[11px] font-semibold transition-colors border ${
+                  isSelected
+                    ? 'bg-[var(--color-ink-950)] text-white border-[var(--color-ink-950)]'
+                    : 'bg-[var(--color-surface-50)] text-[var(--color-ink-700)] border-[var(--color-border-subtle)] hover:border-[var(--color-ink-950)]'
+                }`}
+              >
+                {variant.size}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Price */}
+        <p className="mt-2.5 text-base font-extrabold text-[var(--color-ink-950)] tabular-nums">
+          {formatRupiah(activeVariant.price)}
+        </p>
+      </div>
+
+      {/* Add to Cart / Active Stepper */}
+      <div className="mt-3">
+        {quantity > 0 ? (
+          <div className="w-full min-h-11 rounded-xl bg-[var(--color-accent-900)] text-white flex items-center justify-between px-1">
+            <button
+              type="button"
+              onClick={() => onDecrease(product.id, activeVariant.size)}
+              aria-label={`Kurangi ${product.name} ${activeVariant.size}`}
+              className="w-10 h-10 rounded-lg flex items-center justify-center hover:bg-white/15 transition-colors"
+            >
+              <MinusIcon className="w-4 h-4" />
+            </button>
+            <span className="text-sm font-bold tabular-nums" aria-live="polite">
+              {quantity}
+            </span>
+            <button
+              type="button"
+              onClick={() => onAdd(product, activeVariant)}
+              aria-label={`Tambah ${product.name} ${activeVariant.size}`}
+              className="w-10 h-10 rounded-lg flex items-center justify-center hover:bg-white/15 transition-colors"
+            >
+              <PlusIcon className="w-4 h-4" />
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onAdd(product, activeVariant)}
+            className="w-full min-h-11 px-3 rounded-xl border border-[var(--color-border-subtle)] bg-white text-sm font-semibold text-[var(--color-ink-950)] inline-flex items-center justify-center gap-1.5 hover:bg-[var(--color-accent-900)] hover:text-white hover:border-[var(--color-accent-900)] active:scale-[0.99] transition-colors"
+          >
+            <PlusIcon className="w-4 h-4" />
+            <span>Tambah</span>
+          </button>
+        )}
+      </div>
+    </article>
+  );
+}

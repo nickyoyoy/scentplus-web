@@ -1,0 +1,805 @@
+import React, { useEffect, useState } from 'react';
+import {
+  CloseIcon,
+  PlusIcon,
+  MinusIcon,
+  TrashIcon,
+  HeartIcon,
+  BagIcon,
+  WhatsAppIcon,
+  ClockIcon,
+  CheckCircleIcon,
+} from './Icons';
+import {
+  STORE_CONFIG,
+  formatRupiah,
+  buildWhatsAppCheckoutUrl,
+} from '../config/store';
+
+function useEscapeToClose(isOpen, onClose) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+}
+
+export function ScentDetailModal({ product, initialVariant, onClose, onAdd }) {
+  useEscapeToClose(Boolean(product), onClose);
+  const [selectedVariant, setSelectedVariant] = useState(initialVariant || product?.variants[0]);
+
+  useEffect(() => {
+    if (product) {
+      setSelectedVariant(initialVariant || product.variants[product.variants.length - 1]);
+    }
+  }, [product, initialVariant]);
+
+  if (!product || !selectedVariant) return null;
+
+  const quickWaUrl = `https://wa.me/${STORE_CONFIG.whatsappCsNumber}?text=${encodeURIComponent(
+    `Halo CS Scentplus, saya tertarik pesan ${product.name} (${selectedVariant.size}) - ${formatRupiah(
+      selectedVariant.price
+    )}. Apakah stok tersedia?`
+  )}`;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="judul-detail-aroma"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-[var(--color-border-subtle)] p-5 sm:p-7 shadow-2xl">
+        <div className="flex items-start justify-between gap-4 mb-4">
+          <div>
+            <p className="text-xs font-semibold text-[var(--color-ink-600)]">
+              {product.line} &middot; {product.gender}
+            </p>
+            <h2
+              id="judul-detail-aroma"
+              className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[var(--color-ink-950)] mt-0.5"
+            >
+              {product.name}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup detail parfum"
+            className="w-11 h-11 rounded-xl flex items-center justify-center text-[var(--color-ink-700)] hover:bg-[var(--color-surface-100)]"
+          >
+            <CloseIcon className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-6">
+          <div className="sm:col-span-5">
+            <div className="aspect-square rounded-2xl bg-[var(--color-surface-50)] flex items-center justify-center p-5">
+              <img
+                src={selectedVariant.image || product.image}
+                alt={`${product.name} ${selectedVariant.size}`}
+                width="240"
+                height="240"
+                className="w-full h-full object-contain"
+              />
+            </div>
+          </div>
+
+          <div className="sm:col-span-7 flex flex-col justify-between space-y-4">
+            <div>
+              <p className="text-sm text-[var(--color-ink-700)] leading-relaxed">
+                {product.description}
+              </p>
+
+              <div className="mt-4 grid grid-cols-2 gap-2.5">
+                <div className="p-3 rounded-xl bg-[var(--color-surface-50)] border border-[var(--color-border-subtle)]">
+                  <p className="text-[11px] font-semibold text-[var(--color-ink-600)] flex items-center gap-1">
+                    <ClockIcon className="w-3.5 h-3.5 text-[var(--color-accent-900)]" />
+                    <span>Ketahanan</span>
+                  </p>
+                  <p className="text-sm font-bold text-[var(--color-ink-950)] mt-0.5">
+                    {product.longevity}
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-[var(--color-surface-50)] border border-[var(--color-border-subtle)]">
+                  <p className="text-[11px] font-semibold text-[var(--color-ink-600)]">
+                    Daya Sebar (Sillage)
+                  </p>
+                  <p className="text-sm font-bold text-[var(--color-ink-950)] mt-0.5">
+                    {product.sillage}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 space-y-2 rounded-xl bg-[var(--color-surface-50)] border border-[var(--color-border-subtle)] p-4">
+                <p className="text-xs font-bold text-[var(--color-ink-950)]">
+                  Piramida Aroma (Notes)
+                </p>
+                <div className="text-xs space-y-1.5 text-[var(--color-ink-700)]">
+                  <div>
+                    <span className="font-bold text-[var(--color-ink-950)]">Top Notes: </span>
+                    <span>{product.notes.top.join(', ')}</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-[var(--color-ink-950)]">Middle Notes: </span>
+                    <span>{product.notes.middle.join(', ')}</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-[var(--color-ink-950)]">Base Notes: </span>
+                    <span>{product.notes.base.join(', ')}</span>
+                  </div>
+                </div>
+                <p className="text-[11px] text-[var(--color-ink-600)] pt-1.5 border-t border-[var(--color-border-subtle)]">
+                  Cocok untuk: <strong className="text-[var(--color-ink-950)]">{product.occasion}</strong>
+                </p>
+              </div>
+
+              <div className="mt-4">
+                <p className="text-xs font-semibold text-[var(--color-ink-700)] mb-2">
+                  Pilih ukuran botol:
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {product.variants.map((variant) => {
+                    const active = variant.size === selectedVariant.size;
+                    return (
+                      <button
+                        key={variant.size}
+                        type="button"
+                        onClick={() => setSelectedVariant(variant)}
+                        aria-pressed={active}
+                        className={`min-h-10 px-3.5 rounded-xl text-xs font-semibold border transition-colors ${
+                          active
+                            ? 'bg-[var(--color-ink-950)] text-white border-[var(--color-ink-950)]'
+                            : 'bg-white text-[var(--color-ink-700)] border-[var(--color-border-subtle)] hover:border-[var(--color-ink-950)]'
+                        }`}
+                      >
+                        {variant.size} ({formatRupiah(variant.price)})
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 flex flex-col sm:flex-row gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  onAdd(product, selectedVariant);
+                  onClose();
+                }}
+                className="flex-1 min-h-11 px-4 rounded-xl bg-[var(--color-accent-900)] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-[var(--color-accent-800)]"
+              >
+                <PlusIcon className="w-4 h-4" />
+                <span>Tambah ({formatRupiah(selectedVariant.price)})</span>
+              </button>
+              <a
+                href={quickWaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-11 px-4 rounded-xl bg-[#15803D] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#166534]"
+              >
+                <WhatsAppIcon className="w-4 h-4" />
+                <span>Tanya CS WA</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function CartDrawer({
+  isOpen,
+  onClose,
+  cartItems,
+  promoApplied,
+  onApplyPromo,
+  onRemovePromo,
+  onAdd,
+  onDecrease,
+  onRemove,
+}) {
+  useEscapeToClose(isOpen, onClose);
+  const [promoInput, setPromoInput] = useState('');
+  const [promoError, setPromoError] = useState('');
+  const [step, setStep] = useState('cart'); // cart | wacommerce | sent
+  const [customerName, setCustomerName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
+  const [notes, setNotes] = useState('');
+  const [formError, setFormError] = useState('');
+  const [lastWaUrl, setLastWaUrl] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) {
+      setStep('cart');
+      setPromoError('');
+      setFormError('');
+    }
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const discount = promoApplied ? Math.round(subtotal * STORE_CONFIG.promoDiscountRate) : 0;
+  const total = Math.max(0, subtotal - discount);
+  const remainingForFreeShipping = Math.max(0, STORE_CONFIG.freeShippingThreshold - total);
+
+  const handlePromoSubmit = (e) => {
+    e.preventDefault();
+    const cleaned = promoInput.trim().toUpperCase();
+    if (!cleaned) {
+      setPromoError('Masukkan kode promo terlebih dahulu.');
+      return;
+    }
+    if (cleaned === STORE_CONFIG.promoCode) {
+      onApplyPromo();
+      setPromoError('');
+      setPromoInput('');
+    } else {
+      setPromoError(`Kode "${cleaned}" tidak valid. Gunakan ${STORE_CONFIG.promoCode}.`);
+    }
+  };
+
+  const handleWhatsAppCheckout = (e) => {
+    e.preventDefault();
+    if (!customerName.trim() || !phone.trim() || !address.trim()) {
+      setFormError('Lengkapi nama penerima, nomor WhatsApp aktif, dan alamat pengiriman.');
+      return;
+    }
+    setFormError('');
+    const waUrl = buildWhatsAppCheckoutUrl({
+      cartItems,
+      subtotal,
+      discount,
+      promoApplied,
+      total,
+      customerName: customerName.trim(),
+      phone: phone.trim(),
+      address: address.trim(),
+      notes,
+    });
+    setLastWaUrl(waUrl);
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    setStep('sent');
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/45"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="judul-keranjang"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full max-w-md bg-white h-full flex flex-col shadow-2xl">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border-subtle)]">
+          <h2 id="judul-keranjang" className="text-lg font-bold text-[var(--color-ink-950)]">
+            {step === 'sent'
+              ? 'Dialihkan ke WhatsApp CS'
+              : step === 'wacommerce'
+              ? 'Checkout via WhatsApp CS'
+              : 'Keranjang Belanja'}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup keranjang belanja"
+            className="w-11 h-11 rounded-xl flex items-center justify-center text-[var(--color-ink-700)] hover:bg-[var(--color-surface-100)]"
+          >
+            <CloseIcon className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-5 py-4">
+          {step === 'sent' ? (
+            <div className="py-10 text-center space-y-4">
+              <div className="w-14 h-14 rounded-full bg-[var(--color-accent-100)] text-[var(--color-accent-900)] flex items-center justify-center mx-auto">
+                <CheckCircleIcon className="w-8 h-8" />
+              </div>
+              <h3 className="text-xl font-bold text-[var(--color-ink-950)]">
+                Format Pesanan Siap Dikirim
+              </h3>
+              <p className="text-sm text-[var(--color-ink-700)] leading-relaxed">
+                Tab WhatsApp CS Scentplus sudah dibuka dengan rincian pesanan Anda. Jika tab belum terbuka otomatis, klik tombol di bawah ini.
+              </p>
+              <a
+                href={lastWaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full min-h-12 rounded-xl bg-[#15803D] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#166534]"
+              >
+                <WhatsAppIcon className="w-5 h-5" />
+                <span>Buka Chat WhatsApp CS</span>
+              </a>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full min-h-11 rounded-xl border border-[var(--color-border-subtle)] text-sm font-semibold text-[var(--color-ink-900)] hover:bg-[var(--color-surface-100)]"
+              >
+                Kembali ke Katalog
+              </button>
+            </div>
+          ) : cartItems.length === 0 ? (
+            <div className="py-14 text-center">
+              <div className="w-14 h-14 rounded-full bg-[var(--color-surface-100)] text-[var(--color-ink-600)] flex items-center justify-center mx-auto mb-4">
+                <BagIcon className="w-6 h-6" />
+              </div>
+              <h3 className="text-base font-bold text-[var(--color-ink-950)]">
+                Keranjang Anda masih kosong
+              </h3>
+              <p className="text-sm text-[var(--color-ink-600)] mt-1.5 max-w-xs mx-auto">
+                Pilih varian parfum dan ukuran botol dari koleksi Scentplus untuk mulai berbelanja.
+              </p>
+              <button
+                type="button"
+                onClick={onClose}
+                className="mt-6 min-h-11 px-6 rounded-xl bg-[var(--color-ink-950)] text-white text-sm font-semibold hover:bg-[var(--color-accent-900)]"
+              >
+                Lihat Koleksi Parfum
+              </button>
+            </div>
+          ) : step === 'wacommerce' ? (
+            <form id="form-wacommerce" onSubmit={handleWhatsAppCheckout} className="space-y-4">
+              <div className="p-3.5 rounded-xl bg-[var(--color-accent-50)] border border-[var(--color-accent-100)] text-xs text-[var(--color-ink-700)] leading-relaxed">
+                Lengkapi data di bawah ini. Saat Anda klik <strong className="text-[var(--color-ink-950)]">Kirim ke CS WhatsApp</strong>, rincian pesanan dan alamat otomatis terisi rapi di chat WhatsApp Anda.
+              </div>
+
+              {formError && (
+                <p role="alert" className="p-3 rounded-xl bg-[#FBEFEF] text-[#9B1C1C] text-xs font-semibold">
+                  {formError}
+                </p>
+              )}
+
+              <div>
+                <label htmlFor="wa-nama" className="block text-xs font-bold text-[var(--color-ink-900)] mb-1.5">
+                  Nama penerima
+                </label>
+                <input
+                  id="wa-nama"
+                  type="text"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Nama lengkap Anda"
+                  className="w-full h-11 px-3.5 rounded-xl border border-[var(--color-border-subtle)] text-sm text-[var(--color-ink-950)]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="wa-hp" className="block text-xs font-bold text-[var(--color-ink-900)] mb-1.5">
+                  Nomor WhatsApp aktif
+                </label>
+                <input
+                  id="wa-hp"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="08xxxxxxxxxx"
+                  className="w-full h-11 px-3.5 rounded-xl border border-[var(--color-border-subtle)] text-sm text-[var(--color-ink-950)]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="wa-alamat" className="block text-xs font-bold text-[var(--color-ink-900)] mb-1.5">
+                  Alamat pengiriman lengkap
+                </label>
+                <textarea
+                  id="wa-alamat"
+                  rows="3"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="Jalan, nomor rumah, kecamatan, dan kota"
+                  className="w-full p-3.5 rounded-xl border border-[var(--color-border-subtle)] text-sm text-[var(--color-ink-950)]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="wa-catatan" className="block text-xs font-bold text-[var(--color-ink-900)] mb-1.5">
+                  Catatan tambahan (opsional)
+                </label>
+                <input
+                  id="wa-catatan"
+                  type="text"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Misal: kartu ucapan atau kurir pilihan"
+                  className="w-full h-11 px-3.5 rounded-xl border border-[var(--color-border-subtle)] text-sm text-[var(--color-ink-950)]"
+                />
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-[var(--color-surface-50)] border border-[var(--color-border-subtle)] text-sm space-y-1">
+                <div className="flex justify-between text-[var(--color-ink-700)]">
+                  <span>Estimasi total pesanan</span>
+                  <span className="font-extrabold text-[var(--color-ink-950)]">{formatRupiah(total)}</span>
+                </div>
+                <p className="text-xs text-[var(--color-ink-600)]">
+                  Ongkir final dan info pembayaran/QRIS akan dikonfirmasi langsung oleh CS WACommerce.
+                </p>
+              </div>
+            </form>
+          ) : (
+            <div className="space-y-4">
+              <div className="p-3.5 rounded-xl bg-[var(--color-accent-50)] border border-[var(--color-accent-100)]">
+                <p className="text-xs font-semibold text-[var(--color-accent-950)]">
+                  {remainingForFreeShipping === 0
+                    ? 'Selamat, pesanan Anda memenuhi syarat Gratis Ongkir.'
+                    : `Tambah ${formatRupiah(remainingForFreeShipping)} lagi untuk promo Gratis Ongkir.`}
+                </p>
+                <div className="mt-2 h-2 rounded-full bg-white overflow-hidden">
+                  <div
+                    className="h-full bg-[var(--color-accent-900)] transition-all"
+                    style={{
+                      width: `${Math.min(100, (total / STORE_CONFIG.freeShippingThreshold) * 100)}%`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              <ul className="divide-y divide-[var(--color-surface-100)]">
+                {cartItems.map((item) => (
+                  <li key={item.key} className="py-3.5 flex gap-3 items-center">
+                    <div className="w-16 h-16 rounded-xl bg-[var(--color-surface-50)] p-1.5 shrink-0 flex items-center justify-center">
+                      <img
+                        src={item.image}
+                        alt={`${item.name} ${item.size}`}
+                        width="56"
+                        height="56"
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-bold text-[var(--color-ink-950)] truncate">
+                        {item.name}
+                      </p>
+                      <p className="text-xs text-[var(--color-ink-600)]">
+                        {item.size} &middot; {formatRupiah(item.price)}
+                      </p>
+                      <div className="mt-2 flex items-center gap-2">
+                        <div className="inline-flex items-center rounded-lg border border-[var(--color-border-subtle)]">
+                          <button
+                            type="button"
+                            onClick={() => onDecrease(item.productId, item.size)}
+                            aria-label={`Kurangi ${item.name} ${item.size}`}
+                            className="w-9 h-9 flex items-center justify-center hover:bg-[var(--color-surface-100)]"
+                          >
+                            <MinusIcon className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="min-w-7 text-center text-xs font-bold tabular-nums">
+                            {item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onAdd(item.product, item.variant)}
+                            aria-label={`Tambah ${item.name} ${item.size}`}
+                            className="w-9 h-9 flex items-center justify-center hover:bg-[var(--color-surface-100)]"
+                          >
+                            <PlusIcon className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onRemove(item.key)}
+                          aria-label={`Hapus ${item.name} ${item.size}`}
+                          className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--color-ink-600)] hover:text-[#C53030] hover:bg-[#FBEFEF]"
+                        >
+                          <TrashIcon className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-sm font-bold text-[var(--color-ink-950)] shrink-0 tabular-nums">
+                      {formatRupiah(item.price * item.quantity)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="pt-3 border-t border-[var(--color-surface-100)]">
+                {promoApplied ? (
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-accent-50)] text-xs">
+                    <span className="font-bold text-[var(--color-accent-950)]">
+                      Kode {STORE_CONFIG.promoCode} aktif (Diskon 10%)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={onRemovePromo}
+                      className="font-semibold text-[#C53030] underline hover:no-underline min-h-9 px-2"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handlePromoSubmit} className="space-y-1.5">
+                    <label htmlFor="kode-promo-scent" className="block text-xs font-semibold text-[var(--color-ink-700)]">
+                      Kode promo (coba {STORE_CONFIG.promoCode})
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        id="kode-promo-scent"
+                        type="text"
+                        value={promoInput}
+                        onChange={(e) => setPromoInput(e.target.value)}
+                        placeholder={`Masukkan ${STORE_CONFIG.promoCode}`}
+                        className="flex-1 h-11 px-3.5 rounded-xl border border-[var(--color-border-subtle)] text-sm text-[var(--color-ink-950)]"
+                      />
+                      <button
+                        type="submit"
+                        className="min-h-11 px-4 rounded-xl bg-[var(--color-ink-950)] text-white text-sm font-semibold hover:bg-[var(--color-accent-900)]"
+                      >
+                        Pakai
+                      </button>
+                    </div>
+                    {promoError && (
+                      <p role="alert" className="text-xs font-semibold text-[#C53030]">
+                        {promoError}
+                      </p>
+                    )}
+                  </form>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {cartItems.length > 0 && step !== 'sent' && (
+          <div className="border-t border-[var(--color-border-subtle)] p-5 bg-white space-y-3">
+            {step === 'cart' ? (
+              <>
+                <div className="space-y-1.5 text-sm">
+                  <div className="flex justify-between text-[var(--color-ink-700)]">
+                    <span>Subtotal</span>
+                    <span>{formatRupiah(subtotal)}</span>
+                  </div>
+                  {discount > 0 && (
+                    <div className="flex justify-between text-[var(--color-accent-900)] font-semibold">
+                      <span>Diskon ({STORE_CONFIG.promoCode})</span>
+                      <span>-{formatRupiah(discount)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-base font-extrabold text-[var(--color-ink-950)] pt-2 border-t border-[var(--color-surface-100)]">
+                    <span>Estimasi Total</span>
+                    <span>{formatRupiah(total)}</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setStep('wacommerce')}
+                  className="w-full min-h-12 rounded-xl bg-[#15803D] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#166534] transition-colors"
+                >
+                  <WhatsAppIcon className="w-5 h-5" />
+                  <span>Checkout via CS WhatsApp</span>
+                </button>
+              </>
+            ) : (
+              <div className="flex gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setStep('cart')}
+                  className="min-h-12 px-4 rounded-xl border border-[var(--color-border-subtle)] text-sm font-semibold text-[var(--color-ink-900)] hover:bg-[var(--color-surface-100)]"
+                >
+                  Kembali
+                </button>
+                <button
+                  type="submit"
+                  form="form-wacommerce"
+                  className="flex-1 min-h-12 rounded-xl bg-[#15803D] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#166534]"
+                >
+                  <WhatsAppIcon className="w-5 h-5" />
+                  <span>Kirim ke CS WhatsApp</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function WishlistDrawer({
+  isOpen,
+  onClose,
+  wishlistProducts,
+  onAddToCart,
+  onToggleWishlist,
+}) {
+  useEscapeToClose(isOpen, onClose);
+  if (!isOpen) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/45"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="judul-favorit"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full max-w-md bg-white h-full flex flex-col shadow-2xl">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border-subtle)]">
+          <h2 id="judul-favorit" className="text-lg font-bold text-[var(--color-ink-950)]">
+            Parfum Favorit
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup daftar favorit"
+            className="w-11 h-11 rounded-xl flex items-center justify-center text-[var(--color-ink-700)] hover:bg-[var(--color-surface-100)]"
+          >
+            <CloseIcon className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-5 py-4">
+          {wishlistProducts.length === 0 ? (
+            <div className="py-14 text-center">
+              <div className="w-14 h-14 rounded-full bg-[var(--color-surface-100)] text-[var(--color-ink-600)] flex items-center justify-center mx-auto mb-4">
+                <HeartIcon className="w-6 h-6" />
+              </div>
+              <h3 className="text-base font-bold text-[var(--color-ink-950)]">
+                Belum ada aroma favorit
+              </h3>
+              <p className="text-sm text-[var(--color-ink-600)] mt-1.5 max-w-xs mx-auto">
+                Simpan varian parfum incaran Anda agar mudah dibandingkan sebelum checkout.
+              </p>
+              <button
+                type="button"
+                onClick={onClose}
+                className="mt-6 min-h-11 px-6 rounded-xl bg-[var(--color-ink-950)] text-white text-sm font-semibold hover:bg-[var(--color-accent-900)]"
+              >
+                Lihat Koleksi
+              </button>
+            </div>
+          ) : (
+            <ul className="divide-y divide-[var(--color-surface-100)]">
+              {wishlistProducts.map((product) => {
+                const defaultVariant = product.variants[product.variants.length - 1];
+                return (
+                  <li key={product.id} className="py-3.5 flex items-center gap-3">
+                    <div className="w-16 h-16 rounded-xl bg-[var(--color-surface-50)] p-1.5 shrink-0 flex items-center justify-center">
+                      <img
+                        src={defaultVariant.image || product.image}
+                        alt={product.name}
+                        width="56"
+                        height="56"
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-bold text-[var(--color-ink-950)] truncate">
+                        {product.name}
+                      </p>
+                      <p className="text-xs text-[var(--color-ink-600)] mt-0.5">
+                        {defaultVariant.size} &middot; {formatRupiah(defaultVariant.price)}
+                      </p>
+                      <div className="mt-2 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onAddToCart(product, defaultVariant)}
+                          className="min-h-9 px-3 rounded-lg bg-[var(--color-accent-900)] text-white text-xs font-semibold hover:bg-[var(--color-accent-800)]"
+                        >
+                          Tambah ke Keranjang
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onToggleWishlist(product.id)}
+                          className="min-h-9 px-2.5 rounded-lg text-xs font-semibold text-[#C53030] hover:bg-[#FBEFEF]"
+                        >
+                          Hapus
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const INFO_CONTENT = {
+  tentang: {
+    title: 'Tentang SCENTPLUS',
+    body: [
+      'Scentplus adalah rumah parfum Indonesia yang menghadirkan koleksi Extrait de Parfum dengan karakter aroma kuat, modern, dan dirancang untuk ketahanan 8 hingga 12 jam.',
+      'Setiap varian mulai dari Staycation, Pro Player, Mr. Crush, Dominant, hingga BC Series diracik untuk menemani aktivitas harian maupun momen spesial Anda.',
+    ],
+  },
+  faq: {
+    title: 'FAQ & Garansi Pengiriman',
+    items: [
+      {
+        q: 'Bagaimana cara memesan lewat WACommerce?',
+        a: 'Pilih varian dan ukuran botol ke keranjang, lalu klik Checkout via CS WhatsApp. Sistem akan menyiapkan pesan pesanan lengkap sehingga Anda cukup menekan kirim di WhatsApp.',
+      },
+      {
+        q: 'Bagaimana jika botol parfum pecah atau bocor saat diterima?',
+        a: 'Rekam video unboxing sejak paket belum dibuka dan kirimkan ke CS WhatsApp maksimal 24 jam setelah paket diterima. Kami akan mengirimkan pengganti tanpa biaya tambahan.',
+      },
+      {
+        q: 'Berapa lama ketahanan aroma Extrait de Parfum Scentplus?',
+        a: 'Rata-rata bertahan 8 hingga 12 jam di kulit dan dapat bertahan lebih lama pada serat pakaian tergantung aktivitas.',
+      },
+    ],
+  },
+  bantuan: {
+    title: 'Bantuan CS WACommerce',
+    body: [
+      `Jam layanan CS Scentplus: ${STORE_CONFIG.csHours}.`,
+      `WhatsApp Resmi: ${STORE_CONFIG.whatsappCsDisplay}`,
+      `Email: ${STORE_CONFIG.email}`,
+      `Operasional: ${STORE_CONFIG.location}`,
+    ],
+  },
+};
+
+export function InfoModal({ topic, onClose }) {
+  useEscapeToClose(Boolean(topic), onClose);
+  if (!topic || !INFO_CONTENT[topic]) return null;
+  const content = INFO_CONTENT[topic];
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="judul-info-modal"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+        <div className="flex items-center justify-between mb-4">
+          <h2 id="judul-info-modal" className="text-lg font-bold text-[var(--color-ink-950)]">
+            {content.title}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup informasi"
+            className="w-11 h-11 rounded-xl flex items-center justify-center text-[var(--color-ink-700)] hover:bg-[var(--color-surface-100)]"
+          >
+            <CloseIcon className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="space-y-3 text-sm text-[var(--color-ink-700)] leading-relaxed">
+          {content.body && content.body.map((p, idx) => <p key={idx}>{p}</p>)}
+          {content.items && (
+            <dl className="space-y-4">
+              {content.items.map((item, idx) => (
+                <div key={idx} className="pb-3 border-b border-[var(--color-surface-100)] last:border-b-0">
+                  <dt className="font-bold text-[var(--color-ink-950)]">{item.q}</dt>
+                  <dd className="mt-1">{item.a}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+
+        <div className="mt-6 flex justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-11 px-5 rounded-xl bg-[var(--color-ink-950)] text-white text-sm font-semibold hover:bg-[var(--color-accent-900)]"
+          >
+            Mengerti
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

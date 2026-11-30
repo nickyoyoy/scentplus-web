@@ -1,0 +1,223 @@
+import React from 'react';
+import { ArrowRightIcon, WhatsAppIcon } from './Icons';
+import { STORE_CONFIG } from '../config/store';
+
+export function MidEditorialBanner({ onJumpToBcSeries }) {
+  return (
+    <section aria-label="Koleksi BC Series 50ml" className="py-5 sm:py-7">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Compact horizontal banner matching reference video pale-blue card */}
+        <div className="rounded-[24px] sm:rounded-[28px] bg-[var(--color-surface-sky)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center gap-6 px-6 py-7 sm:px-10 sm:py-8">
+          <div className="lg:col-span-5 flex items-center justify-center gap-4">
+            <img
+              src="/images/scentplus/BC/MOCKUP%20BC%20925.png"
+              alt="Botol Scentplus 925 BC 50ml"
+              width="200"
+              height="220"
+              loading="lazy"
+              className="h-40 sm:h-48 w-auto object-contain drop-shadow-[0_14px_18px_rgba(17,19,21,0.14)]"
+            />
+            <img
+              src="/images/scentplus/BC/MOCKUP%20BC%20LOVE.png"
+              alt="Botol Scentplus LOVE BC 50ml"
+              width="200"
+              height="220"
+              loading="lazy"
+              className="h-40 sm:h-48 w-auto object-contain drop-shadow-[0_14px_18px_rgba(17,19,21,0.14)]"
+            />
+          </div>
+
+          <div className="lg:col-span-7 lg:pl-4">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[var(--color-ink-950)] leading-tight">
+              BC Series 50ml. Karakter Aroma Lebih Dalam.
+            </h2>
+            <p className="text-sm sm:text-[15px] text-[var(--color-ink-700)] leading-relaxed mt-2.5 max-w-lg">
+              Lima varian eksklusif (925, 505, LOVE, PLACE, dan WG) dalam botol kaca 50ml dengan daya tahan hingga 12 jam.
+            </p>
+            <div className="mt-5">
+              <button
+                type="button"
+                onClick={onJumpToBcSeries}
+                className="inline-flex items-center gap-3 min-h-11 pl-5 pr-1.5 py-1 rounded-full bg-[var(--color-ink-950)] text-white text-sm font-semibold hover:bg-[var(--color-accent-900)] transition-colors"
+              >
+                <span>Lihat BC Series</span>
+                <span className="w-8 h-8 rounded-full bg-white text-[var(--color-ink-950)] flex items-center justify-center">
+                  <ArrowRightIcon className="w-4 h-4" />
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function PromoCardsRow({ onClaimPromo, onJumpToCatalog }) {
+  const waConsultUrl = `https://wa.me/${STORE_CONFIG.whatsappCsNumber}?text=${encodeURIComponent(
+    'Halo CS Scentplus, saya ingin tanya promo bundle atau rekomendasi parfum.'
+  )}`;
+
+  const promos = [
+    {
+      id: 'diskon-pertama',
+      topBg: 'bg-[#153E30]',
+      topText: 'text-white',
+      bottomBg: 'bg-[#EAF5F0]',
+      title: `Baru di sini? Diskon 10% dengan kode ${STORE_CONFIG.promoCode}`,
+      description: 'Aktifkan kode promo di keranjang sebelum checkout ke CS WhatsApp.',
+      image: '/images/scentplus/Staycation.png',
+      alt: 'Botol parfum Scentplus Staycation 50ml',
+      actionLabel: `Klaim kode promo ${STORE_CONFIG.promoCode}`,
+      onClick: onClaimPromo,
+    },
+    {
+      id: 'gratis-ongkir',
+      topBg: 'bg-[#B9382C]',
+      topText: 'text-white',
+      bottomBg: 'bg-[#FBEFEF]',
+      title: 'Gratis ongkir untuk belanja di atas Rp 250.000',
+      description: 'Pengemasan aman dengan bubble wrap tebal dan garansi botol pecah.',
+      image: '/images/scentplus/BC/505%20BC%2050ml.png',
+      alt: 'Botol parfum Scentplus 505 BC 50ml',
+      actionLabel: 'Belanja koleksi parfum',
+      onClick: onJumpToCatalog,
+    },
+    {
+      id: 'wacommerce-cs',
+      topBg: 'bg-[#EBC254]',
+      topText: 'text-[#1C1917]',
+      bottomBg: 'bg-[#FCF7E8]',
+      title: 'Pesan & konsultasi aroma langsung ke CS WhatsApp',
+      description: 'Tanpa perlu buat akun. Pesanan otomatis terformat rapi saat checkout.',
+      image: '/images/scentplus/BC/PLACE%20BC%2050ml.png',
+      alt: 'Botol parfum Scentplus PLACE BC 50ml',
+      actionLabel: 'Chat CS WhatsApp Scentplus',
+      href: waConsultUrl,
+    },
+  ];
+
+  return (
+    <section id="promo" aria-label="Promo resmi Scentplus" className="py-4 sm:py-6">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {promos.map((promo) => (
+            <article
+              key={promo.id}
+              className={`rounded-[22px] overflow-hidden flex flex-col justify-between ${promo.bottomBg} border border-black/5`}
+            >
+              {/* Compact Colored Top Header */}
+              <div className={`${promo.topBg} ${promo.topText} px-5 pt-5 pb-12`}>
+                <h3 className="font-[family-name:var(--font-display)] text-lg font-bold leading-snug">
+                  {promo.title}
+                </h3>
+              </div>
+
+              {/* Compact Bottle Stage (full-size 50ml, fixed compact height) */}
+              <div className="-mt-9 px-5">
+                <div className="rounded-2xl bg-white h-36 flex items-center justify-center p-3 shadow-xs">
+                  <img
+                    src={promo.image}
+                    alt={promo.alt}
+                    width="140"
+                    height="140"
+                    loading="lazy"
+                    className="h-full w-auto object-contain"
+                  />
+                </div>
+              </div>
+
+              {/* Bottom Copy & Action */}
+              <div className="p-5 pt-4 flex items-end justify-between gap-3">
+                <p className="text-sm text-[var(--color-ink-700)] leading-relaxed">
+                  {promo.description}
+                </p>
+                {promo.href ? (
+                  <a
+                    href={promo.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={promo.actionLabel}
+                    className="w-11 h-11 rounded-full bg-[var(--color-ink-950)] text-white flex items-center justify-center shrink-0 hover:bg-[var(--color-accent-900)] transition-colors"
+                  >
+                    <WhatsAppIcon className="w-4 h-4" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={promo.onClick}
+                    aria-label={promo.actionLabel}
+                    className="w-11 h-11 rounded-full bg-[var(--color-ink-950)] text-white flex items-center justify-center shrink-0 hover:bg-[var(--color-accent-900)] transition-colors"
+                  >
+                    <ArrowRightIcon className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function MarketplaceBanner({ onOpenCart }) {
+  return (
+    <section aria-label="Kanal resmi pemesanan Scentplus" className="py-6 sm:py-8">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="rounded-[24px] sm:rounded-[28px] bg-[var(--color-surface-sky)] px-6 py-7 sm:px-10 sm:py-8 grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
+          <div className="lg:col-span-7">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[var(--color-ink-950)] leading-tight">
+              Siap Pesan Aroma Pilihan Anda?
+            </h2>
+            <p className="text-sm sm:text-[15px] text-[var(--color-ink-700)] leading-relaxed mt-2 max-w-lg">
+              Checkout langsung ke CS WhatsApp resmi Scentplus atau kunjungi toko resmi kami di marketplace favorit Anda.
+            </p>
+
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onOpenCart}
+                className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-[#15803D] text-white text-sm font-semibold hover:bg-[#166534] transition-colors"
+              >
+                <WhatsAppIcon className="w-4 h-4" />
+                <span>Checkout via CS WhatsApp</span>
+              </button>
+
+              {STORE_CONFIG.marketplaces.map((mp) => (
+                <a
+                  key={mp.name}
+                  href={mp.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center min-h-11 px-4 rounded-xl border border-[var(--color-border-subtle)] bg-white text-sm font-semibold text-[var(--color-ink-950)] hover:border-[var(--color-ink-950)] transition-colors"
+                >
+                  {mp.name}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 flex items-center justify-center gap-4">
+            <img
+              src="/images/scentplus/PNG%20NEW%20SIDE%2050ml.png"
+              alt="Botol Scentplus Side Effect Wild 50ml"
+              width="180"
+              height="200"
+              loading="lazy"
+              className="h-40 sm:h-48 w-auto object-contain drop-shadow-[0_14px_18px_rgba(17,19,21,0.14)]"
+            />
+            <img
+              src="/images/scentplus/DOMINANT%20WILD%2050ml.png"
+              alt="Botol Scentplus Dominant Wild 50ml"
+              width="180"
+              height="200"
+              loading="lazy"
+              className="h-40 sm:h-48 w-auto object-contain drop-shadow-[0_14px_18px_rgba(17,19,21,0.14)]"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
