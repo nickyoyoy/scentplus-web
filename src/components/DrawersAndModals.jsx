@@ -741,6 +741,7 @@ const INFO_CONTENT = {
       `Jam layanan CS Scentplus: ${STORE_CONFIG.csHours}.`,
       `WhatsApp Resmi: ${STORE_CONFIG.whatsappCsDisplay}`,
       `Email: ${STORE_CONFIG.email}`,
+      `Alamat Kantor: ${STORE_CONFIG.address}`,
       `Operasional: ${STORE_CONFIG.location}`,
     ],
   },

@@ -124,10 +124,12 @@ export default function Footer({ onOpenInfo, onSelectCategory }) {
 
           <div className="md:col-span-3">
             <h3 className="text-sm font-bold text-[var(--color-ink-950)] mb-3">
-              CS WACommerce
+              Kontak & Alamat Resmi
             </h3>
             <address className="not-italic space-y-2 text-sm text-[var(--color-ink-700)]">
-              <p>{STORE_CONFIG.location}</p>
+              <p className="text-xs leading-relaxed text-[var(--color-ink-600)]">
+                {STORE_CONFIG.address}
+              </p>
               <p>WhatsApp: {STORE_CONFIG.whatsappCsDisplay}</p>
               <p>
                 <a
@@ -137,7 +139,7 @@ export default function Footer({ onOpenInfo, onSelectCategory }) {
                   {STORE_CONFIG.email}
                 </a>
               </p>
-              <p>{STORE_CONFIG.csHours}</p>
+              <p className="text-xs">{STORE_CONFIG.csHours}</p>
             </address>
           </div>
         </div>
