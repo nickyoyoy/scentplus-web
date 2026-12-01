@@ -66,7 +66,7 @@ export function PromoCardsRow({ onClaimPromo, onJumpToCatalog }) {
       bottomBg: 'bg-[#EAF5F0]',
       title: `Baru di sini? Diskon 10% dengan kode ${STORE_CONFIG.promoCode}`,
       description: 'Aktifkan kode promo di keranjang sebelum checkout ke CS WhatsApp.',
-      image: '/images/scentplus/Staycation.png',
+      image: '/images/scentplus/STAYCATION PNG.png',
       alt: 'Botol parfum Scentplus Staycation 50ml',
       actionLabel: `Klaim kode promo ${STORE_CONFIG.promoCode}`,
       onClick: onClaimPromo,

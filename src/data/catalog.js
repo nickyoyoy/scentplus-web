@@ -5,7 +5,7 @@ export const CATEGORIES = [
     id: 'flagship',
     name: 'Best Seller',
     subtitle: 'Favorit sepanjang masa',
-    image: img('Staycation.png'),
+    image: img('STAYCATION PNG.png'),
     alt: 'Botol parfum Scentplus Staycation',
   },
   {
@@ -73,9 +73,8 @@ export const PRODUCTS = [
       middle: ['Jasmine', 'Amberwood', 'Praline'],
       base: ['Vanilla Bean', 'Cedarwood', 'White Musk'],
     },
-    image: img('Staycation.png'),
+    image: img('STAYCATION PNG.png'),
     variants: [
-      { size: '35ml', price: 149000, image: img('Staycation.png') },
       { size: '50ml', price: 189000, image: img('STAYCATION PNG.png') },
     ],
     sections: ['hero', 'featured', 'best-seller', 'recommended'],
@@ -123,7 +122,6 @@ export const PRODUCTS = [
     },
     image: img('DOMINANT 50 ML FX.png'),
     variants: [
-      { size: '35ml', price: 159000, image: img('DOMINANT 35ML.png') },
       { size: '50ml', price: 199000, image: img('DOMINANT 50 ML FX.png') },
     ],
     sections: ['featured', 'best-seller'],
