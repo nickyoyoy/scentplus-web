@@ -43,7 +43,7 @@ function SectionHeading({ title, actionLabel, onAction }) {
 }
 
 export default function App() {
-  const [cart, setCart] = useState({ 'staycation__50ml': 1 });
+  const [cart, setCart] = useState({});
   const [wishlist, setWishlist] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
