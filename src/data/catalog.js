@@ -97,10 +97,11 @@ export const PRODUCTS = [
       middle: ['White Tea', 'Cardamom', 'Geranium'],
       base: ['Cedarwood', 'Clean Musk', 'Ambergris'],
     },
-    image: img('925 bottle.png'),
+    image: img('925 50ml fx.png'),
     variants: [
       { size: '5ml', price: 45000, image: img('5ML 925.png') },
-      { size: '50ml', price: 219000, image: img('925 bottle.png') },
+      { size: '50ml', price: 219000, image: img('925 50ml fx.png') },
+      { size: '100ml', price: 329000, image: img('925 bottle.png') },
     ],
     sections: ['hero', 'featured', 'best-seller', 'recommended'],
   },
