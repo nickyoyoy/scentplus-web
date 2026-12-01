@@ -16,9 +16,9 @@ import {
   InfoModal,
 } from './components/DrawersAndModals';
 import Footer from './components/Footer';
-import { ArrowRightIcon } from './components/Icons';
+import { ArrowRightIcon, BagIcon } from './components/Icons';
 import { CATEGORIES, PRODUCTS } from './data/catalog';
-import { STORE_CONFIG } from './config/store';
+import { STORE_CONFIG, formatRupiah } from './config/store';
 
 function SectionHeading({ title, actionLabel, onAction }) {
   return (
@@ -156,6 +156,11 @@ export default function App() {
     [cartItems]
   );
 
+  const cartTotal = useMemo(
+    () => cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
+    [cartItems]
+  );
+
   const wishlistProducts = useMemo(
     () => PRODUCTS.filter((p) => wishlist.includes(p.id)),
     [wishlist]
@@ -195,7 +200,11 @@ export default function App() {
     CATEGORIES.find((c) => c.id === activeCategory)?.name || '';
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[var(--color-ink-950)]">
+    <div
+      className={`min-h-dvh flex flex-col bg-white text-[var(--color-ink-950)] ${
+        cartCount > 0 ? 'pb-24 lg:pb-0' : ''
+      }`}
+    >
       <Header
         searchQuery={searchQuery}
         onSearchChange={(val) => {
@@ -284,7 +293,7 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4">
                 {filteredCatalog.map((product) => (
                   <ProductCard
                     key={product.id}
@@ -361,11 +370,49 @@ export default function App() {
 
       <InfoModal topic={infoTopic} onClose={() => setInfoTopic(null)} />
 
+      {/* Mobile Sticky Floating Cart Bar (Android & iOS thumb-friendly) */}
+      {cartCount > 0 && !cartOpen && !wishlistOpen && !inspected && !infoTopic && (
+        <div
+          className="fixed inset-x-4 z-40 lg:hidden"
+          style={{ bottom: 'max(0.875rem, env(safe-area-inset-bottom))' }}
+        >
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            className="w-full min-h-13 px-4 py-2.5 rounded-2xl bg-[var(--color-accent-900)] text-white shadow-[0_12px_28px_rgba(15,46,36,0.32)] flex items-center justify-between gap-3 active:scale-[0.99] transition-transform"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                <BagIcon className="w-4 h-4" />
+              </span>
+              <div className="text-left min-w-0">
+                <p className="text-xs font-bold leading-tight">
+                  {cartCount} Botol di Keranjang
+                </p>
+                <p className="text-xs text-white/80 font-semibold tabular-nums truncate">
+                  {formatRupiah(cartTotal)}
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-[var(--color-ink-950)] text-xs font-bold shrink-0">
+              <span>Checkout</span>
+              <ArrowRightIcon className="w-3.5 h-3.5" />
+            </span>
+          </button>
+        </div>
+      )}
+
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl bg-[var(--color-ink-950)] text-white text-sm font-medium shadow-lg"
+          style={{
+            bottom:
+              cartCount > 0
+                ? 'calc(4.75rem + max(0.875rem, env(safe-area-inset-bottom)))'
+                : 'max(1.25rem, env(safe-area-inset-bottom))',
+          }}
+          className="fixed left-4 right-4 sm:left-auto sm:right-5 lg:!bottom-5 z-50 sm:max-w-sm px-4 py-3 rounded-xl bg-[var(--color-ink-950)] text-white text-sm font-medium shadow-lg"
         >
           {toast}
         </div>

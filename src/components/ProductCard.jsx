@@ -18,12 +18,12 @@ export default function ProductCard({
   const quantity = getCartQty(product.id, activeVariant.size);
 
   return (
-    <article className="group bg-white rounded-2xl border border-[var(--color-border-subtle)] p-3.5 flex flex-col justify-between transition-shadow hover:shadow-[0_10px_24px_rgba(17,19,21,0.07)]">
+    <article className="group bg-white rounded-2xl border border-[var(--color-border-subtle)] p-2.5 sm:p-3.5 flex flex-col justify-between transition-shadow hover:shadow-[0_10px_24px_rgba(17,19,21,0.07)] min-w-0">
       <div>
         {/* Clean Light Bottle Stage */}
         <div
-          className={`relative aspect-square rounded-xl bg-[var(--color-surface-50)] overflow-hidden mb-3 flex items-center justify-center ${
-            isEditorialPhoto ? 'p-0' : 'p-3'
+          className={`relative aspect-square rounded-xl bg-[var(--color-surface-50)] overflow-hidden mb-2.5 sm:mb-3 flex items-center justify-center ${
+            isEditorialPhoto ? 'p-0' : 'p-2.5 sm:p-3'
           }`}
         >
           <button
@@ -61,7 +61,7 @@ export default function ProductCard({
                 : `Simpan ${product.name} ke favorit`
             }
             aria-pressed={isWishlisted}
-            className={`absolute top-1.5 right-1.5 w-11 h-11 rounded-full flex items-center justify-center transition-colors ${
+            className={`absolute top-1.5 right-1.5 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-colors shadow-2xs ${
               isWishlisted
                 ? 'bg-[#C53030] text-white'
                 : 'bg-white/95 text-[var(--color-ink-700)] hover:text-[#C53030]'
@@ -72,25 +72,25 @@ export default function ProductCard({
         </div>
 
         {/* Product Title & Notes Link */}
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-[15px] font-bold text-[var(--color-ink-950)] leading-snug">
+        <div className="flex items-start justify-between gap-1.5 sm:gap-2">
+          <h3 className="text-[13px] sm:text-[15px] font-bold text-[var(--color-ink-950)] leading-snug line-clamp-1">
             {product.name}
           </h3>
           <button
             type="button"
             onClick={() => onInspect(product, activeVariant)}
-            className="text-xs font-semibold text-[var(--color-accent-900)] underline underline-offset-2 hover:text-[var(--color-ink-950)] shrink-0"
+            className="text-[11px] sm:text-xs font-semibold text-[var(--color-accent-900)] underline underline-offset-2 hover:text-[var(--color-ink-950)] shrink-0"
           >
             Notes
           </button>
         </div>
 
-        <p className="text-xs text-[var(--color-ink-600)] mt-0.5 line-clamp-1">
+        <p className="text-[11px] sm:text-xs text-[var(--color-ink-600)] mt-0.5 line-clamp-1">
           {product.scentFamily}
         </p>
 
         {/* Compact Size Chips */}
-        <div className="mt-2.5 flex flex-wrap gap-1" role="group" aria-label={`Pilih ukuran ${product.name}`}>
+        <div className="mt-2 sm:mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label={`Pilih ukuran ${product.name}`}>
           {product.variants.map((variant, idx) => {
             const isSelected = idx === selectedIndex;
             return (
@@ -99,7 +99,7 @@ export default function ProductCard({
                 type="button"
                 onClick={() => setSelectedIndex(idx)}
                 aria-pressed={isSelected}
-                className={`min-h-7 px-2 rounded-md text-[11px] font-semibold transition-colors border ${
+                className={`min-h-8 px-2 sm:px-2.5 rounded-md text-[11px] font-semibold transition-colors border ${
                   isSelected
                     ? 'bg-[var(--color-ink-950)] text-white border-[var(--color-ink-950)]'
                     : 'bg-[var(--color-surface-50)] text-[var(--color-ink-700)] border-[var(--color-border-subtle)] hover:border-[var(--color-ink-950)]'
@@ -112,20 +112,20 @@ export default function ProductCard({
         </div>
 
         {/* Price */}
-        <p className="mt-2.5 text-base font-extrabold text-[var(--color-ink-950)] tabular-nums">
+        <p className="mt-2 sm:mt-2.5 text-sm sm:text-base font-extrabold text-[var(--color-ink-950)] tabular-nums">
           {formatRupiah(activeVariant.price)}
         </p>
       </div>
 
       {/* Add to Cart / Active Stepper */}
-      <div className="mt-3">
+      <div className="mt-2.5 sm:mt-3">
         {quantity > 0 ? (
-          <div className="w-full min-h-11 rounded-xl bg-[var(--color-accent-900)] text-white flex items-center justify-between px-1">
+          <div className="w-full min-h-10 sm:min-h-11 rounded-xl bg-[var(--color-accent-900)] text-white flex items-center justify-between px-1">
             <button
               type="button"
               onClick={() => onDecrease(product.id, activeVariant.size)}
               aria-label={`Kurangi ${product.name} ${activeVariant.size}`}
-              className="w-10 h-10 rounded-lg flex items-center justify-center hover:bg-white/15 transition-colors"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center hover:bg-white/15 transition-colors"
             >
               <MinusIcon className="w-4 h-4" />
             </button>
@@ -136,7 +136,7 @@ export default function ProductCard({
               type="button"
               onClick={() => onAdd(product, activeVariant)}
               aria-label={`Tambah ${product.name} ${activeVariant.size}`}
-              className="w-10 h-10 rounded-lg flex items-center justify-center hover:bg-white/15 transition-colors"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center hover:bg-white/15 transition-colors"
             >
               <PlusIcon className="w-4 h-4" />
             </button>
@@ -145,9 +145,9 @@ export default function ProductCard({
           <button
             type="button"
             onClick={() => onAdd(product, activeVariant)}
-            className="w-full min-h-11 px-3 rounded-xl border border-[var(--color-border-subtle)] bg-white text-sm font-semibold text-[var(--color-ink-950)] inline-flex items-center justify-center gap-1.5 hover:bg-[var(--color-accent-900)] hover:text-white hover:border-[var(--color-accent-900)] active:scale-[0.99] transition-colors"
+            className="w-full min-h-10 sm:min-h-11 px-2.5 sm:px-3 rounded-xl border border-[var(--color-border-subtle)] bg-white text-xs sm:text-sm font-semibold text-[var(--color-ink-950)] inline-flex items-center justify-center gap-1.5 hover:bg-[var(--color-accent-900)] hover:text-white hover:border-[var(--color-accent-900)] active:scale-[0.98] transition-colors"
           >
-            <PlusIcon className="w-4 h-4" />
+            <PlusIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span>Tambah</span>
           </button>
         )}

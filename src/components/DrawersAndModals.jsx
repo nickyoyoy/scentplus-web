@@ -55,7 +55,7 @@ export function ScentDetailModal({ product, initialVariant, onClose, onAdd }) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-[var(--color-border-subtle)] p-5 sm:p-7 shadow-2xl">
+      <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white border border-[var(--color-border-subtle)] p-5 sm:p-7 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl">
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
             <p className="text-xs font-semibold text-[var(--color-ink-600)]">
@@ -292,7 +292,7 @@ export function CartDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md bg-white h-full flex flex-col shadow-2xl">
+      <div className="w-full max-w-md bg-white h-dvh flex flex-col shadow-2xl">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border-subtle)]">
           <h2 id="judul-keranjang" className="text-lg font-bold text-[var(--color-ink-950)]">
             {step === 'sent'
@@ -561,7 +561,7 @@ export function CartDrawer({
         </div>
 
         {cartItems.length > 0 && step !== 'sent' && (
-          <div className="border-t border-[var(--color-border-subtle)] p-5 bg-white space-y-3">
+          <div className="border-t border-[var(--color-border-subtle)] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-white space-y-3">
             {step === 'cart' ? (
               <>
                 <div className="space-y-1.5 text-sm">
@@ -635,7 +635,7 @@ export function WishlistDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md bg-white h-full flex flex-col shadow-2xl">
+      <div className="w-full max-w-md bg-white h-dvh flex flex-col shadow-2xl">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border-subtle)]">
           <h2 id="judul-favorit" className="text-lg font-bold text-[var(--color-ink-950)]">
             Parfum Favorit

@@ -7,34 +7,34 @@ export function MidEditorialBanner({ onJumpToBcSeries }) {
     <section aria-label="Koleksi BC Series 50ml" className="py-5 sm:py-7">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Compact horizontal banner matching reference video pale-blue card */}
-        <div className="rounded-[24px] sm:rounded-[28px] bg-[var(--color-surface-sky)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center gap-6 px-6 py-7 sm:px-10 sm:py-8">
+        <div className="rounded-[24px] sm:rounded-[28px] bg-[var(--color-surface-sky)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center gap-5 sm:gap-6 px-5 py-6 sm:px-10 sm:py-8">
           <div className="lg:col-span-5 flex items-center justify-center gap-4">
             <img
-              src="/images/scentplus/BC/MOCKUP%20BC%20925.png"
+              src="/images/scentplus/BC/925%20BC%2050ml.png"
               alt="Botol Scentplus 925 BC 50ml"
               width="200"
               height="220"
               loading="lazy"
-              className="h-40 sm:h-48 w-auto object-contain drop-shadow-[0_14px_18px_rgba(17,19,21,0.14)]"
+              className="h-32 sm:h-48 w-auto object-contain drop-shadow-[0_14px_18px_rgba(17,19,21,0.14)]"
             />
             <img
-              src="/images/scentplus/BC/MOCKUP%20BC%20LOVE.png"
+              src="/images/scentplus/BC/LOVE%20BC%2050ml.png"
               alt="Botol Scentplus LOVE BC 50ml"
               width="200"
               height="220"
               loading="lazy"
-              className="h-40 sm:h-48 w-auto object-contain drop-shadow-[0_14px_18px_rgba(17,19,21,0.14)]"
+              className="h-32 sm:h-48 w-auto object-contain drop-shadow-[0_14px_18px_rgba(17,19,21,0.14)]"
             />
           </div>
 
-          <div className="lg:col-span-7 lg:pl-4">
-            <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[var(--color-ink-950)] leading-tight">
-              BC Series 50ml. Karakter Aroma Lebih Dalam.
+          <div className="lg:col-span-7 lg:pl-4 text-center lg:text-left">
+            <h2 className="font-[family-name:var(--font-display)] text-xl sm:text-3xl font-bold text-[var(--color-ink-950)] leading-tight">
+              BC Series 50ml &amp; 100ml. Karakter Aroma Lebih Dalam.
             </h2>
-            <p className="text-sm sm:text-[15px] text-[var(--color-ink-700)] leading-relaxed mt-2.5 max-w-lg">
-              Lima varian eksklusif (925, 505, LOVE, PLACE, dan WG) dalam botol kaca 50ml dengan daya tahan hingga 12 jam.
+            <p className="text-sm sm:text-[15px] text-[var(--color-ink-700)] leading-relaxed mt-2.5 max-w-lg mx-auto lg:mx-0">
+              Lima varian eksklusif (925, 505, LOVE, PLACE, dan WG) dalam botol kaca 50ml &amp; 100ml dengan daya tahan hingga 12 jam.
             </p>
-            <div className="mt-5">
+            <div className="mt-5 flex justify-center lg:justify-start">
               <button
                 type="button"
                 onClick={onJumpToBcSeries}
@@ -66,7 +66,7 @@ export function PromoCardsRow({ onClaimPromo, onJumpToCatalog }) {
       bottomBg: 'bg-[#EAF5F0]',
       title: `Baru di sini? Diskon 10% dengan kode ${STORE_CONFIG.promoCode}`,
       description: 'Aktifkan kode promo di keranjang sebelum checkout ke CS WhatsApp.',
-      image: '/images/scentplus/STAYCATION PNG.png',
+      image: '/images/scentplus/STAYCATION%20PNG.png',
       alt: 'Botol parfum Scentplus Staycation 50ml',
       actionLabel: `Klaim kode promo ${STORE_CONFIG.promoCode}`,
       onClick: onClaimPromo,
@@ -174,27 +174,29 @@ export function MarketplaceBanner({ onOpenCart }) {
               Checkout langsung ke CS WhatsApp resmi Scentplus atau kunjungi toko resmi kami di marketplace favorit Anda.
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            <div className="mt-5 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
               <button
                 type="button"
                 onClick={onOpenCart}
-                className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-[#15803D] text-white text-sm font-semibold hover:bg-[#166534] transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-11 px-5 rounded-xl bg-[#15803D] text-white text-sm font-semibold hover:bg-[#166534] transition-colors"
               >
                 <WhatsAppIcon className="w-4 h-4" />
                 <span>Checkout via CS WhatsApp</span>
               </button>
 
-              {STORE_CONFIG.marketplaces.map((mp) => (
-                <a
-                  key={mp.name}
-                  href={mp.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center min-h-11 px-4 rounded-xl border border-[var(--color-border-subtle)] bg-white text-sm font-semibold text-[var(--color-ink-950)] hover:border-[var(--color-ink-950)] transition-colors"
-                >
-                  {mp.name}
-                </a>
-              ))}
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5">
+                {STORE_CONFIG.marketplaces.map((mp) => (
+                  <a
+                    key={mp.name}
+                    href={mp.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center min-h-11 px-4 rounded-xl border border-[var(--color-border-subtle)] bg-white text-sm font-semibold text-[var(--color-ink-950)] hover:border-[var(--color-ink-950)] transition-colors"
+                  >
+                    {mp.name}
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -205,7 +207,7 @@ export function MarketplaceBanner({ onOpenCart }) {
               width="180"
               height="200"
               loading="lazy"
-              className="h-40 sm:h-48 w-auto object-contain drop-shadow-[0_14px_18px_rgba(17,19,21,0.14)]"
+              className="h-32 sm:h-48 w-auto object-contain drop-shadow-[0_14px_18px_rgba(17,19,21,0.14)]"
             />
             <img
               src="/images/scentplus/DOMINANT%20WILD%2050ml.png"
@@ -213,7 +215,7 @@ export function MarketplaceBanner({ onOpenCart }) {
               width="180"
               height="200"
               loading="lazy"
-              className="h-40 sm:h-48 w-auto object-contain drop-shadow-[0_14px_18px_rgba(17,19,21,0.14)]"
+              className="h-32 sm:h-48 w-auto object-contain drop-shadow-[0_14px_18px_rgba(17,19,21,0.14)]"
             />
           </div>
         </div>
