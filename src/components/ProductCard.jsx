@@ -32,7 +32,7 @@ export default function ProductCard({
               width="240"
               height="240"
               loading="lazy"
-              className="w-full h-full object-contain drop-shadow-[0_10px_14px_rgba(17,19,21,0.12)] transition-transform duration-300 group-hover:scale-[1.04]"
+              className="w-full h-full object-contain rounded-lg drop-shadow-[0_10px_14px_rgba(17,19,21,0.12)] transition-transform duration-300 group-hover:scale-[1.04]"
             />
           </button>
 

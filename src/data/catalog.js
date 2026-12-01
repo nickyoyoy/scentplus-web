@@ -174,6 +174,7 @@ export const PRODUCTS = [
     variants: [
       { size: '5ml', price: 42000, image: img('5ML 925.png') },
       { size: '50ml', price: 219000, image: img('BC/925 BC 50ml.png') },
+      { size: '100ml', price: 329000, image: img('BC/925 BC 100ml.jpg') },
     ],
     sections: ['bc-series'],
   },
@@ -195,7 +196,10 @@ export const PRODUCTS = [
       base: ['Amberwood', 'Sandalwood', 'Vanilla'],
     },
     image: img('BC/505 BC 50ml.png'),
-    variants: [{ size: '50ml', price: 219000, image: img('BC/505 BC 50ml.png') }],
+    variants: [
+      { size: '50ml', price: 219000, image: img('BC/505 BC 50ml.png') },
+      { size: '100ml', price: 329000, image: img('BC/505 BC 100ml.jpg') },
+    ],
     sections: ['bc-series'],
   },
   {
@@ -216,7 +220,10 @@ export const PRODUCTS = [
       base: ['Vanilla', 'White Musk', 'Cedar'],
     },
     image: img('BC/LOVE BC 50ml.png'),
-    variants: [{ size: '50ml', price: 219000, image: img('BC/LOVE BC 50ml.png') }],
+    variants: [
+      { size: '50ml', price: 219000, image: img('BC/LOVE BC 50ml.png') },
+      { size: '100ml', price: 329000, image: img('BC/LOVE BC 100ml.jpg') },
+    ],
     sections: ['bc-series'],
   },
   {
@@ -237,7 +244,10 @@ export const PRODUCTS = [
       base: ['Cedar', 'Ambroxan', 'Musk'],
     },
     image: img('BC/PLACE BC 50ml.png'),
-    variants: [{ size: '50ml', price: 219000, image: img('BC/PLACE BC 50ml.png') }],
+    variants: [
+      { size: '50ml', price: 219000, image: img('BC/PLACE BC 50ml.png') },
+      { size: '100ml', price: 329000, image: img('BC/PLACE BC 100ml.jpg') },
+    ],
     sections: ['bc-series'],
   },
   {
@@ -261,6 +271,7 @@ export const PRODUCTS = [
     variants: [
       { size: '5ml', price: 42000, image: img('WG 5ML.png') },
       { size: '50ml', price: 219000, image: img('BC/WG BC 50ml.png') },
+      { size: '100ml', price: 329000, image: img('BC/WG BC 100ml.jpg') },
     ],
     sections: ['bc-series'],
   },
