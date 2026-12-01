@@ -75,41 +75,45 @@ export default function ScentFinder({ onAdd, onInspect }) {
 
       // 1. Match Aroma Profile
       if (aroma === 'clean-fresh') {
-        if (fam.includes('clean') || fam.includes('fresh') || fam.includes('ozonic')) score += 6;
-        if (notes.includes('bergamot') || notes.includes('tea') || notes.includes('salt') || notes.includes('sage')) score += 3;
+        if (product.id === '925-signature' || product.id === 'bc-925' || product.id === 'bc-place') score += 8;
+        if (fam.includes('clean') || fam.includes('fresh') || fam.includes('ozonic')) score += 4;
+        if (notes.includes('bergamot') || notes.includes('tea') || notes.includes('salt') || notes.includes('sage')) score += 2;
       } else if (aroma === 'sweet-vanilla') {
-        if (fam.includes('sweet') || fam.includes('vanilla') || fam.includes('boozy') || fam.includes('gourmand')) score += 6;
-        if (notes.includes('vanilla') || notes.includes('praline') || notes.includes('rum') || notes.includes('cinnamon')) score += 3;
+        if (product.id === 'staycation' || product.id === 'side-effect' || product.id === 'bc-wg') score += 8;
+        if (fam.includes('sweet') || fam.includes('vanilla') || fam.includes('boozy') || fam.includes('gourmand')) score += 4;
+        if (notes.includes('vanilla') || notes.includes('praline') || notes.includes('rum') || notes.includes('cinnamon')) score += 2;
       } else if (aroma === 'woody-oud') {
-        if (fam.includes('woody') || fam.includes('leather') || fam.includes('oud') || fam.includes('wild')) score += 6;
-        if (notes.includes('oud') || notes.includes('leather') || notes.includes('saffron') || notes.includes('smoky') || notes.includes('pepper')) score += 3;
+        if (product.id === 'dominant-wild' || product.id === 'dominant' || product.id === 'bc-505') score += 8;
+        if (fam.includes('woody') || fam.includes('leather') || fam.includes('oud') || fam.includes('wild')) score += 4;
+        if (notes.includes('oud') || notes.includes('leather') || notes.includes('saffron') || notes.includes('smoky') || notes.includes('pepper')) score += 2;
       } else if (aroma === 'floral-soft') {
-        if (fam.includes('floral') || fam.includes('sweet')) score += 6;
-        if (notes.includes('rose') || notes.includes('jasmine') || notes.includes('pear') || notes.includes('musk')) score += 3;
+        if (product.id === 'bc-love' || product.id === 'staycation' || product.id === 'bc-place') score += 8;
+        if (fam.includes('floral') || fam.includes('sweet')) score += 4;
+        if (notes.includes('rose') || notes.includes('jasmine') || notes.includes('pear') || notes.includes('musk')) score += 2;
       }
 
       // 2. Match Daily Activity
       if (activity === 'office') {
-        if (occ.includes('kerja') || occ.includes('9-to-5') || occ.includes('harian')) score += 5;
-        if (product.id === 'bc-925' || product.id === 'bc-place') score += 2;
+        if (occ.includes('kerja') || occ.includes('9-to-5') || occ.includes('harian')) score += 4;
+        if (product.id === '925-signature' || product.id === 'bc-925' || product.id === 'bc-place') score += 2;
       } else if (activity === 'date-night') {
-        if (occ.includes('date') || occ.includes('kencan') || occ.includes('liburan')) score += 5;
+        if (occ.includes('date') || occ.includes('kencan') || occ.includes('liburan')) score += 4;
         if (product.id === 'staycation' || product.id === 'side-effect' || product.id === 'bc-love') score += 2;
       } else if (activity === 'formal-event') {
-        if (occ.includes('formal') || occ.includes('malam') || occ.includes('eksklusif') || occ.includes('khusus')) score += 5;
+        if (occ.includes('formal') || occ.includes('malam') || occ.includes('eksklusif') || occ.includes('khusus')) score += 4;
         if (product.id === 'dominant-wild' || product.id === 'dominant' || product.id === 'bc-wg' || product.id === 'bc-505') score += 2;
       } else if (activity === 'casual-travel') {
-        if (occ.includes('travelling') || occ.includes('harian') || occ.includes('outdoor')) score += 5;
-        if (product.id === 'bc-place' || product.id === 'staycation') score += 2;
+        if (occ.includes('travelling') || occ.includes('harian') || occ.includes('outdoor')) score += 4;
+        if (product.id === 'bc-place' || product.id === 'staycation' || product.id === '925-signature') score += 2;
       }
 
       // 3. Match Environment
       if (environment === 'ac-indoor') {
-        if (product.sillage === 'Moderate' || product.sillage === 'Moderate - Strong') score += 3;
+        if (product.sillage === 'Moderate' || product.sillage === 'Moderate - Strong') score += 2;
       } else if (environment === 'outdoor-active') {
-        if (product.sillage.includes('Strong')) score += 3;
+        if (product.sillage.includes('Strong')) score += 2;
       } else if (environment === 'night-special') {
-        if (product.longevity.includes('12')) score += 3;
+        if (product.longevity.includes('12')) score += 2;
       }
 
       return { product, score };
@@ -117,7 +121,7 @@ export default function ScentFinder({ onAdd, onInspect }) {
 
     return scored
       .sort((a, b) => b.score - a.score)
-      .slice(0, 2)
+      .slice(0, 4)
       .map((item) => item.product);
   }, [aroma, activity, environment]);
 
@@ -125,7 +129,7 @@ export default function ScentFinder({ onAdd, onInspect }) {
     <section id="scent-finder" className="py-6 sm:py-8">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-[24px] sm:rounded-[28px] border border-[var(--color-border-subtle)] bg-[var(--color-surface-50)] p-6 sm:p-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
             {/* Left Quiz Controls: Aroma & Activity Focused */}
             <div className="lg:col-span-6 space-y-5">
               <div>
@@ -233,66 +237,104 @@ export default function ScentFinder({ onAdd, onInspect }) {
 
             {/* Right Recommended Results */}
             <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {recommendations.map((product) => {
-                const defaultVariant = product.variants[product.variants.length - 1];
-                return (
-                  <div
-                    key={product.id}
-                    className="rounded-2xl bg-white border border-[var(--color-border-subtle)] p-4 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-shadow"
-                  >
-                    <div>
-                      <div className="h-40 rounded-xl bg-[var(--color-surface-50)] flex items-center justify-center p-3 mb-3">
-                        <img
-                          src={defaultVariant.image || product.image}
-                          alt={`${product.name} ${defaultVariant.size}`}
-                          width="140"
-                          height="150"
-                          loading="lazy"
-                          className="h-full w-auto object-contain drop-shadow-[0_10px_14px_rgba(17,19,21,0.12)]"
-                        />
-                      </div>
-                      <p className="text-[11px] font-semibold text-[var(--color-ink-600)]">
-                        {product.scentFamily} &middot; {product.longevity}
-                      </p>
-                      <h3 className="text-base font-bold text-[var(--color-ink-950)] mt-0.5">
-                        {product.name}
-                      </h3>
-                      <p className="text-xs text-[var(--color-ink-600)] mt-1 line-clamp-2 leading-relaxed">
-                        {product.description}
-                      </p>
-                      <p className="text-sm font-extrabold text-[var(--color-ink-950)] mt-2.5">
-                        {formatRupiah(defaultVariant.price)}{' '}
-                        <span className="text-xs font-medium text-[var(--color-ink-600)]">
-                          / {defaultVariant.size}
-                        </span>
-                      </p>
-                    </div>
-
-                    <div className="mt-4 flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onAdd(product, defaultVariant)}
-                        className="flex-1 min-h-10 px-3 rounded-xl bg-[var(--color-accent-900)] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[var(--color-accent-800)] active:scale-95 transition-all"
-                      >
-                        <PlusIcon className="w-3.5 h-3.5" />
-                        <span>Tambah</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onInspect(product, defaultVariant)}
-                        className="min-h-10 px-3 rounded-xl border border-[var(--color-border-subtle)] text-xs font-semibold text-[var(--color-ink-950)] hover:border-[var(--color-ink-950)] inline-flex items-center gap-1 transition-colors"
-                      >
-                        <span>Notes</span>
-                        <ArrowRightIcon className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
+              {recommendations.map((product) => (
+                <ScentFinderCard
+                  key={product.id}
+                  product={product}
+                  onAdd={onAdd}
+                  onInspect={onInspect}
+                />
+              ))}
             </div>
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+function ScentFinderCard({ product, onAdd, onInspect }) {
+  const [selectedIndex, setSelectedIndex] = useState(product.variants.length - 1);
+  const activeVariant = product.variants[selectedIndex] || product.variants[0];
+  const activeImage = activeVariant.image || product.image;
+  const isEditorialPhoto = /\.(jpe?g|webp)$/i.test(activeImage);
+
+  return (
+    <div className="rounded-2xl bg-white border border-[var(--color-border-subtle)] p-4 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-shadow">
+      <div>
+        <div
+          className={`relative h-44 rounded-xl bg-[var(--color-surface-50)] overflow-hidden flex items-center justify-center mb-3 ${
+            isEditorialPhoto ? 'p-0' : 'p-3'
+          }`}
+        >
+          <img
+            src={activeImage}
+            alt={`${product.name} ${activeVariant.size}`}
+            loading="lazy"
+            className={
+              isEditorialPhoto
+                ? 'absolute inset-0 w-full h-full object-cover object-center'
+                : 'h-full w-auto object-contain drop-shadow-[0_10px_14px_rgba(17,19,21,0.12)]'
+            }
+          />
+        </div>
+        <p className="text-[11px] font-semibold text-[var(--color-ink-600)]">
+          {product.scentFamily} &middot; {product.longevity}
+        </p>
+        <h3 className="text-base font-bold text-[var(--color-ink-950)] mt-0.5">
+          {product.name}
+        </h3>
+        <p className="text-xs text-[var(--color-ink-600)] mt-1 line-clamp-2 leading-relaxed">
+          {product.description}
+        </p>
+
+        <div className="mt-2.5 flex flex-wrap gap-1" role="group" aria-label={`Pilih ukuran ${product.name}`}>
+          {product.variants.map((variant, idx) => {
+            const isSelected = idx === selectedIndex;
+            return (
+              <button
+                key={variant.size}
+                type="button"
+                onClick={() => setSelectedIndex(idx)}
+                aria-pressed={isSelected}
+                className={`min-h-7 px-2 rounded-md text-[11px] font-semibold transition-colors border ${
+                  isSelected
+                    ? 'bg-[var(--color-ink-950)] text-white border-[var(--color-ink-950)]'
+                    : 'bg-[var(--color-surface-50)] text-[var(--color-ink-700)] border-[var(--color-border-subtle)] hover:border-[var(--color-ink-950)]'
+                }`}
+              >
+                {variant.size}
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="text-sm font-extrabold text-[var(--color-ink-950)] mt-2.5">
+          {formatRupiah(activeVariant.price)}{' '}
+          <span className="text-xs font-medium text-[var(--color-ink-600)]">
+            / {activeVariant.size}
+          </span>
+        </p>
+      </div>
+
+      <div className="mt-4 flex gap-2">
+        <button
+          type="button"
+          onClick={() => onAdd(product, activeVariant)}
+          className="flex-1 min-h-10 px-3 rounded-xl bg-[var(--color-accent-900)] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[var(--color-accent-800)] active:scale-95 transition-all"
+        >
+          <PlusIcon className="w-3.5 h-3.5" />
+          <span>Tambah</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onInspect(product, activeVariant)}
+          className="min-h-10 px-3 rounded-xl border border-[var(--color-border-subtle)] text-xs font-semibold text-[var(--color-ink-950)] hover:border-[var(--color-ink-950)] inline-flex items-center gap-1 transition-colors"
+        >
+          <span>Notes</span>
+          <ArrowRightIcon className="w-3 h-3" />
+        </button>
+      </div>
+    </div>
   );
 }
