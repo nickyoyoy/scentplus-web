@@ -29,20 +29,22 @@ export default function ProductCard({
           <button
             type="button"
             onClick={() => onInspect(product, activeVariant)}
-            className="w-full h-full flex items-center justify-center"
+            className={
+              isEditorialPhoto
+                ? 'absolute inset-0 w-full h-full block'
+                : 'w-full h-full flex items-center justify-center'
+            }
             aria-label={`Lihat detail aroma ${product.name}`}
           >
             <img
               src={activeImage}
               alt={`${product.name} ${activeVariant.size}`}
-              width="240"
-              height="240"
               loading="lazy"
-              className={`w-full h-full transition-transform duration-300 group-hover:scale-[1.04] ${
+              className={
                 isEditorialPhoto
-                  ? 'object-cover'
-                  : 'object-contain drop-shadow-[0_10px_14px_rgba(17,19,21,0.12)]'
-              }`}
+                  ? 'w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.04]'
+                  : 'w-full h-full object-contain drop-shadow-[0_10px_14px_rgba(17,19,21,0.12)] transition-transform duration-300 group-hover:scale-[1.04]'
+              }
             />
           </button>
 
