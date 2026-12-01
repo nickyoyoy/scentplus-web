@@ -99,7 +99,6 @@ export const PRODUCTS = [
     },
     image: img('925 50ml fx.png'),
     variants: [
-      { size: '5ml', price: 45000, image: img('5ML 925.png') },
       { size: '50ml', price: 219000, image: img('925 50ml fx.png') },
       { size: '100ml', price: 329000, image: img('925 bottle.png') },
     ],
@@ -124,7 +123,6 @@ export const PRODUCTS = [
     },
     image: img('DOMINANT 50 ML FX.png'),
     variants: [
-      { size: '10ml', price: 62000, image: img('DOMINANT 10ml.png') },
       { size: '35ml', price: 159000, image: img('DOMINANT 35ML.png') },
       { size: '50ml', price: 199000, image: img('DOMINANT 50 ML FX.png') },
     ],
@@ -173,7 +171,6 @@ export const PRODUCTS = [
     },
     image: img('BC/925 BC 50ml.png'),
     variants: [
-      { size: '5ml', price: 42000, image: img('5ML 925.png') },
       { size: '50ml', price: 219000, image: img('BC/925 BC 50ml.png') },
       { size: '100ml', price: 329000, image: img('BC/925 BC 100ml.jpg') },
     ],
@@ -270,7 +267,6 @@ export const PRODUCTS = [
     },
     image: img('BC/WG BC 50ml.png'),
     variants: [
-      { size: '5ml', price: 42000, image: img('WG 5ML.png') },
       { size: '50ml', price: 219000, image: img('BC/WG BC 50ml.png') },
       { size: '100ml', price: 329000, image: img('BC/WG BC 100ml.jpg') },
     ],
