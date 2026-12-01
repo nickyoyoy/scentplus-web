@@ -80,15 +80,25 @@ export function ScentDetailModal({ product, initialVariant, onClose, onAdd }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-6">
           <div className="sm:col-span-5">
-            <div className="aspect-square rounded-2xl bg-[var(--color-surface-50)] flex items-center justify-center p-5">
-              <img
-                src={selectedVariant.image || product.image}
-                alt={`${product.name} ${selectedVariant.size}`}
-                width="240"
-                height="240"
-                className="w-full h-full object-contain"
-              />
-            </div>
+            {(() => {
+              const modalImage = selectedVariant.image || product.image;
+              const isEditorial = /\.(jpe?g|webp)$/i.test(modalImage);
+              return (
+                <div
+                  className={`aspect-square rounded-2xl bg-[var(--color-surface-50)] overflow-hidden flex items-center justify-center ${
+                    isEditorial ? 'p-0' : 'p-5'
+                  }`}
+                >
+                  <img
+                    src={modalImage}
+                    alt={`${product.name} ${selectedVariant.size}`}
+                    width="240"
+                    height="240"
+                    className={`w-full h-full ${isEditorial ? 'object-cover' : 'object-contain'}`}
+                  />
+                </div>
+              );
+            })()}
           </div>
 
           <div className="sm:col-span-7 flex flex-col justify-between space-y-4">

@@ -13,13 +13,19 @@ export default function ProductCard({
 }) {
   const [selectedIndex, setSelectedIndex] = useState(product.variants.length - 1);
   const activeVariant = product.variants[selectedIndex] || product.variants[0];
+  const activeImage = activeVariant.image || product.image;
+  const isEditorialPhoto = /\.(jpe?g|webp)$/i.test(activeImage);
   const quantity = getCartQty(product.id, activeVariant.size);
 
   return (
     <article className="group bg-white rounded-2xl border border-[var(--color-border-subtle)] p-3.5 flex flex-col justify-between transition-shadow hover:shadow-[0_10px_24px_rgba(17,19,21,0.07)]">
       <div>
         {/* Clean Light Bottle Stage */}
-        <div className="relative aspect-square rounded-xl bg-[var(--color-surface-50)] overflow-hidden mb-3 flex items-center justify-center p-3">
+        <div
+          className={`relative aspect-square rounded-xl bg-[var(--color-surface-50)] overflow-hidden mb-3 flex items-center justify-center ${
+            isEditorialPhoto ? 'p-0' : 'p-3'
+          }`}
+        >
           <button
             type="button"
             onClick={() => onInspect(product, activeVariant)}
@@ -27,12 +33,16 @@ export default function ProductCard({
             aria-label={`Lihat detail aroma ${product.name}`}
           >
             <img
-              src={activeVariant.image || product.image}
+              src={activeImage}
               alt={`${product.name} ${activeVariant.size}`}
               width="240"
               height="240"
               loading="lazy"
-              className="w-full h-full object-contain rounded-lg drop-shadow-[0_10px_14px_rgba(17,19,21,0.12)] transition-transform duration-300 group-hover:scale-[1.04]"
+              className={`w-full h-full transition-transform duration-300 group-hover:scale-[1.04] ${
+                isEditorialPhoto
+                  ? 'object-cover'
+                  : 'object-contain drop-shadow-[0_10px_14px_rgba(17,19,21,0.12)]'
+              }`}
             />
           </button>
 
