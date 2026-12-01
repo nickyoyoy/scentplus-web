@@ -55,44 +55,44 @@ export function MidEditorialBanner({ onJumpToBcSeries }) {
 
 export function PromoCardsRow({ onClaimPromo, onJumpToCatalog }) {
   const waConsultUrl = `https://wa.me/${STORE_CONFIG.whatsappCsNumber}?text=${encodeURIComponent(
-    'Halo CS Scentplus, saya ingin tanya promo bundle atau rekomendasi parfum.'
+    'Halo CS Scentplus, apakah ada info promo terbaru yang sedang berlangsung?'
   )}`;
 
   const promos = [
     {
-      id: 'diskon-pertama',
+      id: 'promo-coming-soon-1',
       topBg: 'bg-[#153E30]',
       topText: 'text-white',
       bottomBg: 'bg-[#EAF5F0]',
-      title: `Baru di sini? Diskon 10% dengan kode ${STORE_CONFIG.promoCode}`,
-      description: 'Aktifkan kode promo di keranjang sebelum checkout ke CS WhatsApp.',
+      title: 'Promo Coming Soon',
+      description: 'Penawaran spesial untuk koleksi Best Seller akan segera hadir di sini.',
       image: '/images/scentplus/STAYCATION%20PNG.png',
       alt: 'Botol parfum Scentplus Staycation 50ml',
-      actionLabel: `Klaim kode promo ${STORE_CONFIG.promoCode}`,
-      onClick: onClaimPromo,
-    },
-    {
-      id: 'gratis-ongkir',
-      topBg: 'bg-[#B9382C]',
-      topText: 'text-white',
-      bottomBg: 'bg-[#FBEFEF]',
-      title: 'Gratis ongkir untuk belanja di atas Rp 250.000',
-      description: 'Pengemasan aman dengan bubble wrap tebal dan garansi botol pecah.',
-      image: '/images/scentplus/BC/505%20BC%2050ml.png',
-      alt: 'Botol parfum Scentplus 505 BC 50ml',
-      actionLabel: 'Belanja koleksi parfum',
+      actionLabel: 'Lihat koleksi parfum',
       onClick: onJumpToCatalog,
     },
     {
-      id: 'wacommerce-cs',
+      id: 'promo-coming-soon-2',
+      topBg: 'bg-[#B9382C]',
+      topText: 'text-white',
+      bottomBg: 'bg-[#FBEFEF]',
+      title: 'Promo Coming Soon',
+      description: 'Nantikan promo eksklusif seri Black Catalog & edisi terbatas Scentplus.',
+      image: '/images/scentplus/BC/505%20BC%2050ml.png',
+      alt: 'Botol parfum Scentplus 505 BC 50ml',
+      actionLabel: 'Lihat koleksi parfum',
+      onClick: onJumpToCatalog,
+    },
+    {
+      id: 'promo-coming-soon-3',
       topBg: 'bg-[#EBC254]',
       topText: 'text-[#1C1917]',
       bottomBg: 'bg-[#FCF7E8]',
-      title: 'Pesan & konsultasi aroma langsung ke CS WhatsApp',
-      description: 'Tanpa perlu buat akun. Pesanan otomatis terformat rapi saat checkout.',
+      title: 'Promo Coming Soon',
+      description: 'Butuh info promo atau rekomendasi aroma? Langsung chat CS WhatsApp resmi.',
       image: '/images/scentplus/BC/PLACE%20BC%2050ml.png',
       alt: 'Botol parfum Scentplus PLACE BC 50ml',
-      actionLabel: 'Chat CS WhatsApp Scentplus',
+      actionLabel: 'Tanya promo ke CS WhatsApp',
       href: waConsultUrl,
     },
   ];
