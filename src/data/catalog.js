@@ -49,10 +49,10 @@ export const PRODUCTS = [
       middle: ['Smoky Woods', 'Leather Accord', 'Saffron'],
       base: ['Dark Amber', 'Oud', 'Patchouli'],
     },
-    image: img('DOMINANT WILD 50ml.png'),
+    image: img('DOMINANT WILD 35ml.png'),
     variants: [
-      { size: '35ml', price: 169000, image: img('DOMINANT WILD 35ml.png') },
-      { size: '50ml', price: 219000, image: img('DOMINANT WILD 50ml.png') },
+      { size: '50ml', price: 219000, image: img('DOMINANT WILD 35ml.png') },
+      { size: '100ml', price: 329000, image: img('DOMINANT WILD 50ml.png') },
     ],
     sections: ['hero', 'featured', 'best-seller', 'recommended'],
   },
