@@ -53,12 +53,12 @@ export function MidEditorialBanner({ onJumpToBcSeries }) {
   );
 }
 
-export function PromoCardsRow({ onClaimPromo, onJumpToCatalog }) {
+export function PromoCardsRow({ promos: customPromos, onClaimPromo, onJumpToCatalog }) {
   const waConsultUrl = `https://wa.me/${STORE_CONFIG.whatsappCsNumber}?text=${encodeURIComponent(
     'Halo CS Scentplus, apakah ada info promo terbaru yang sedang berlangsung?'
   )}`;
 
-  const promos = [
+  const defaultPromos = [
     {
       id: 'promo-coming-soon-1',
       topBg: 'bg-[#153E30]',
@@ -69,7 +69,7 @@ export function PromoCardsRow({ onClaimPromo, onJumpToCatalog }) {
       image: '/images/scentplus/STAYCATION%20PNG.png',
       alt: 'Botol parfum Scentplus Staycation 50ml',
       actionLabel: 'Lihat koleksi parfum',
-      onClick: onJumpToCatalog,
+      actionType: 'catalog',
     },
     {
       id: 'promo-coming-soon-2',
@@ -81,7 +81,7 @@ export function PromoCardsRow({ onClaimPromo, onJumpToCatalog }) {
       image: '/images/scentplus/BC/505%20BC%2050ml.png',
       alt: 'Botol parfum Scentplus 505 BC 50ml',
       actionLabel: 'Lihat koleksi parfum',
-      onClick: onJumpToCatalog,
+      actionType: 'catalog',
     },
     {
       id: 'promo-coming-soon-3',
@@ -93,9 +93,20 @@ export function PromoCardsRow({ onClaimPromo, onJumpToCatalog }) {
       image: '/images/scentplus/BC/PLACE%20BC%2050ml.png',
       alt: 'Botol parfum Scentplus PLACE BC 50ml',
       actionLabel: 'Tanya promo ke CS WhatsApp',
-      href: waConsultUrl,
+      actionType: 'whatsapp',
     },
   ];
+
+  const promos = (customPromos && customPromos.length > 0 ? customPromos : defaultPromos).map((p) => ({
+    ...p,
+    href: p.actionType === 'whatsapp' ? waConsultUrl : p.href,
+    onClick:
+      p.actionType === 'promo'
+        ? onClaimPromo
+        : p.actionType === 'whatsapp'
+        ? undefined
+        : onJumpToCatalog,
+  }));
 
   return (
     <section id="promo" aria-label="Promo resmi Scentplus" className="py-4 sm:py-6">

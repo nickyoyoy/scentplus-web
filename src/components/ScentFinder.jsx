@@ -55,13 +55,13 @@ const QUIZ_OPTIONS = {
   ],
 };
 
-export default function ScentFinder({ onAdd, onInspect }) {
+export default function ScentFinder({ products = PRODUCTS, onAdd, onInspect }) {
   const [aroma, setAroma] = useState('clean-fresh');
   const [activity, setActivity] = useState('office');
   const [environment, setEnvironment] = useState('ac-indoor');
 
   const recommendations = useMemo(() => {
-    const scored = PRODUCTS.map((product) => {
+    const scored = products.map((product) => {
       let score = 0;
       const fam = product.scentFamily.toLowerCase();
       const occ = product.occasion.toLowerCase();
@@ -123,7 +123,7 @@ export default function ScentFinder({ onAdd, onInspect }) {
       .sort((a, b) => b.score - a.score)
       .slice(0, 4)
       .map((item) => item.product);
-  }, [aroma, activity, environment]);
+  }, [products, aroma, activity, environment]);
 
   return (
     <section id="scent-finder" className="py-6 sm:py-8">

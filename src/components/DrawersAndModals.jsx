@@ -15,6 +15,7 @@ import {
   formatRupiah,
   buildWhatsAppCheckoutUrl,
 } from '../config/store';
+import { recordCheckoutLead } from '../lib/storeRepository';
 
 function useEscapeToClose(isOpen, onClose) {
   useEffect(() => {
@@ -266,6 +267,17 @@ export function CartDrawer({
       return;
     }
     setFormError('');
+    recordCheckoutLead({
+      customerName: customerName.trim(),
+      phone: phone.trim(),
+      address: address.trim(),
+      notes,
+      cartItems,
+      subtotal,
+      discount,
+      total,
+      promoCode: promoApplied ? STORE_CONFIG.promoCode : null,
+    });
     const waUrl = buildWhatsAppCheckoutUrl({
       cartItems,
       subtotal,

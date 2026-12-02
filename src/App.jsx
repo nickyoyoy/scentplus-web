@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, Suspense, lazy } from 'react';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
 import CategorySection from './components/CategorySection';
@@ -19,6 +19,18 @@ import Footer from './components/Footer';
 import { ArrowRightIcon, BagIcon } from './components/Icons';
 import { CATEGORIES, PRODUCTS } from './data/catalog';
 import { STORE_CONFIG, formatRupiah } from './config/store';
+import { DEFAULT_PROMOS, loadStoreData } from './lib/storeRepository';
+
+const AdminPanel = lazy(() => import('./admin/AdminPanel'));
+
+function checkIsAdminRoute() {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.location.pathname.startsWith('/admin') ||
+    window.location.search.includes('admin=1') ||
+    window.location.hash === '#admin'
+  );
+}
 
 function SectionHeading({ title, actionLabel, onAction }) {
   return (
@@ -43,6 +55,10 @@ function SectionHeading({ title, actionLabel, onAction }) {
 }
 
 export default function App() {
+  const [isAdminRoute, setIsAdminRoute] = useState(checkIsAdminRoute);
+  const [products, setProducts] = useState(PRODUCTS);
+  const [promos, setPromos] = useState(DEFAULT_PROMOS);
+
   const [cart, setCart] = useState({});
   const [wishlist, setWishlist] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -55,6 +71,36 @@ export default function App() {
   const [inspected, setInspected] = useState(null);
   const [promoApplied, setPromoApplied] = useState(false);
   const [toast, setToast] = useState('');
+
+  useEffect(() => {
+    const syncData = async () => {
+      const data = await loadStoreData({ includeInactive: false });
+      if (Array.isArray(data.products) && data.products.length > 0) {
+        setProducts(data.products);
+      }
+      if (Array.isArray(data.promos) && data.promos.length > 0) {
+        setPromos(data.promos);
+      }
+    };
+    syncData();
+    window.addEventListener('scentplus:data-updated', syncData);
+    return () => window.removeEventListener('scentplus:data-updated', syncData);
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => setIsAdminRoute(checkIsAdminRoute());
+    window.addEventListener('popstate', onPopState);
+    window.addEventListener('hashchange', onPopState);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('hashchange', onPopState);
+    };
+  }, []);
+
+  const handleExitAdmin = () => {
+    window.history.pushState({}, '', '/');
+    setIsAdminRoute(false);
+  };
 
   const showToast = (message) => {
     setToast(message);
@@ -98,7 +144,7 @@ export default function App() {
     setWishlist((prev) => {
       const exists = prev.includes(productId);
       const next = exists ? prev.filter((id) => id !== productId) : [...prev, productId];
-      const item = PRODUCTS.find((p) => p.id === productId);
+      const item = products.find((p) => p.id === productId);
       if (item) {
         showToast(
           exists
@@ -133,7 +179,7 @@ export default function App() {
     return Object.entries(cart)
       .map(([key, quantity]) => {
         const [productId, size] = key.split('__');
-        const product = PRODUCTS.find((p) => p.id === productId);
+        const product = products.find((p) => p.id === productId);
         if (!product) return null;
         const variant = product.variants.find((v) => v.size === size) || product.variants[0];
         return {
@@ -149,7 +195,7 @@ export default function App() {
         };
       })
       .filter(Boolean);
-  }, [cart]);
+  }, [cart, products]);
 
   const cartCount = useMemo(
     () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
@@ -162,22 +208,22 @@ export default function App() {
   );
 
   const wishlistProducts = useMemo(
-    () => PRODUCTS.filter((p) => wishlist.includes(p.id)),
-    [wishlist]
+    () => products.filter((p) => wishlist.includes(p.id)),
+    [wishlist, products]
   );
 
   const categoryCounts = useMemo(() => {
     const counts = {};
-    for (const p of PRODUCTS) {
+    for (const p of products) {
       counts[p.category] = (counts[p.category] || 0) + 1;
     }
     return counts;
-  }, []);
+  }, [products]);
 
   const filteredCatalog = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (q) {
-      return PRODUCTS.filter((p) => {
+      return products.filter((p) => {
         const allNotes = [...p.notes.top, ...p.notes.middle, ...p.notes.base]
           .join(' ')
           .toLowerCase();
@@ -191,13 +237,27 @@ export default function App() {
       });
     }
     if (activeCategory !== 'all') {
-      return PRODUCTS.filter((p) => p.category === activeCategory);
+      return products.filter((p) => p.category === activeCategory);
     }
-    return PRODUCTS;
-  }, [searchQuery, activeCategory, showAllCatalog]);
+    return products;
+  }, [searchQuery, activeCategory, showAllCatalog, products]);
 
   const activeCategoryName =
     CATEGORIES.find((c) => c.id === activeCategory)?.name || '';
+
+  if (isAdminRoute) {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-dvh flex items-center justify-center bg-[var(--color-surface-50)] text-sm font-semibold text-[var(--color-ink-700)]">
+            Memuat Admin Panel SCENTPLUS...
+          </div>
+        }
+      >
+        <AdminPanel onExitAdmin={handleExitAdmin} />
+      </Suspense>
+    );
+  }
 
   return (
     <div
@@ -223,7 +283,7 @@ export default function App() {
       <main id="konten-utama" className="flex-1">
         {/* 1. Dynamic 50ml Spotlight Hero Carousel */}
         <HeroSection
-          products={PRODUCTS}
+          products={products}
           getCartQty={getCartQty}
           onAddFeatured={handleAddToCart}
           onDecreaseFeatured={handleDecreaseCart}
@@ -318,6 +378,7 @@ export default function App() {
 
         {/* 5. Compact 3 Split-Color Promo Cards (full-size 50ml bottles only) */}
         <PromoCardsRow
+          promos={promos}
           onClaimPromo={handleClaimPromo}
           onJumpToCatalog={() => {
             setShowAllCatalog(true);
@@ -328,6 +389,7 @@ export default function App() {
 
         {/* 6. Compact Interactive Scent Finder */}
         <ScentFinder
+          products={products}
           onAdd={handleAddToCart}
           onInspect={(p, v) => setInspected({ product: p, variant: v })}
         />

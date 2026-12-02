@@ -1,0 +1,472 @@
+import { PRODUCTS as DEFAULT_PRODUCTS } from '../data/catalog';
+import { STORE_CONFIG as DEFAULT_STORE_CONFIG } from '../config/store';
+
+const STORAGE_KEYS = {
+  products: 'scentplus_admin_products_v1',
+  settings: 'scentplus_admin_settings_v1',
+  promos: 'scentplus_admin_promos_v1',
+  orders: 'scentplus_admin_orders_v1',
+  session: 'scentplus_admin_session_v1',
+};
+
+export const AVAILABLE_BOTTLE_IMAGES = [
+  { label: 'Dominant Wild 50ml', url: '/images/scentplus/DOMINANT%20WILD%2035ml.png' },
+  { label: 'Dominant Wild 100ml', url: '/images/scentplus/DOMINANT%20WILD%2050ml.png' },
+  { label: 'Staycation 50ml', url: '/images/scentplus/STAYCATION%20PNG.png' },
+  { label: '925 Signature 50ml', url: '/images/scentplus/925%2050ml%20fx.png' },
+  { label: '925 Signature 100ml', url: '/images/scentplus/925%20bottle.png' },
+  { label: 'Dominant 50ml', url: '/images/scentplus/DOMINANT%2050%20ML%20FX.png' },
+  { label: 'Side Effect Wild 50ml', url: '/images/scentplus/PNG%20NEW%20SIDE%2050ml.png' },
+  { label: 'Side Effect Wild 100ml', url: '/images/scentplus/PNG%20NEW%20SIDE%20100ml.png' },
+  { label: '925 BC 50ml', url: '/images/scentplus/BC/925%20BC%2050ml.png' },
+  { label: '925 BC 100ml (Editorial)', url: '/images/scentplus/BC/925%20BC%20100ml.jpg' },
+  { label: '505 BC 50ml', url: '/images/scentplus/BC/505%20BC%2050ml.png' },
+  { label: '505 BC 100ml (Editorial)', url: '/images/scentplus/BC/505%20BC%20100ml.jpg' },
+  { label: 'LOVE BC 50ml', url: '/images/scentplus/BC/LOVE%20BC%2050ml.png' },
+  { label: 'LOVE BC 100ml (Editorial)', url: '/images/scentplus/BC/LOVE%20BC%20100ml.jpg' },
+  { label: 'PLACE BC 50ml', url: '/images/scentplus/BC/PLACE%20BC%2050ml.png' },
+  { label: 'PLACE BC 100ml (Editorial)', url: '/images/scentplus/BC/PLACE%20BC%20100ml.jpg' },
+  { label: 'WG BC 50ml', url: '/images/scentplus/BC/WG%20BC%2050ml.png' },
+  { label: 'WG BC 100ml (Editorial)', url: '/images/scentplus/BC/WG%20BC%20100ml.jpg' },
+];
+
+export const DEFAULT_PROMOS = [
+  {
+    id: 'promo-coming-soon-1',
+    topBg: 'bg-[#153E30]',
+    topText: 'text-white',
+    bottomBg: 'bg-[#EAF5F0]',
+    title: 'Promo Coming Soon',
+    description: 'Penawaran spesial untuk koleksi Best Seller akan segera hadir di sini.',
+    image: '/images/scentplus/STAYCATION%20PNG.png',
+    alt: 'Botol parfum Scentplus Staycation 50ml',
+    actionType: 'catalog', // 'catalog' | 'promo' | 'whatsapp'
+    actionLabel: 'Lihat koleksi parfum',
+  },
+  {
+    id: 'promo-coming-soon-2',
+    topBg: 'bg-[#B9382C]',
+    topText: 'text-white',
+    bottomBg: 'bg-[#FBEFEF]',
+    title: 'Promo Coming Soon',
+    description: 'Nantikan promo eksklusif seri Black Catalog & edisi terbatas Scentplus.',
+    image: '/images/scentplus/BC/505%20BC%2050ml.png',
+    alt: 'Botol parfum Scentplus 505 BC 50ml',
+    actionType: 'catalog',
+    actionLabel: 'Lihat koleksi parfum',
+  },
+  {
+    id: 'promo-coming-soon-3',
+    topBg: 'bg-[#EBC254]',
+    topText: 'text-[#1C1917]',
+    bottomBg: 'bg-[#FCF7E8]',
+    title: 'Promo Coming Soon',
+    description: 'Butuh info promo atau rekomendasi aroma? Langsung chat CS WhatsApp resmi.',
+    image: '/images/scentplus/BC/PLACE%20BC%2050ml.png',
+    alt: 'Botol parfum Scentplus PLACE BC 50ml',
+    actionType: 'whatsapp',
+    actionLabel: 'Tanya promo ke CS WhatsApp',
+  },
+];
+
+export function getSupabaseConfig() {
+  const url = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+  return {
+    url,
+    anonKey,
+    enabled: Boolean(url && anonKey),
+  };
+}
+
+export function normalizeProduct(raw, idx = 0) {
+  return {
+    id: raw.id,
+    name: raw.name || 'Produk Baru',
+    line: raw.line || 'Extrait de Parfum',
+    gender: raw.gender || 'Unisex',
+    category: raw.category || 'flagship',
+    scentFamily: raw.scentFamily || raw.scent_family || '',
+    occasion: raw.occasion || '',
+    longevity: raw.longevity || '8 - 12 Jam',
+    sillage: raw.sillage || 'Strong',
+    description: raw.description || '',
+    notes: {
+      top: Array.isArray(raw.notes?.top) ? raw.notes.top : [],
+      middle: Array.isArray(raw.notes?.middle) ? raw.notes.middle : [],
+      base: Array.isArray(raw.notes?.base) ? raw.notes.base : [],
+    },
+    image: raw.image || raw.image_url || '/images/scentplus/STAYCATION%20PNG.png',
+    variants: Array.isArray(raw.variants) && raw.variants.length > 0
+      ? raw.variants
+      : [{ size: '50ml', price: 219000, image: raw.image || raw.image_url || '/images/scentplus/STAYCATION%20PNG.png' }],
+    sections: Array.isArray(raw.sections) ? raw.sections : ['featured'],
+    isActive: raw.isActive !== undefined ? Boolean(raw.isActive) : raw.is_active !== undefined ? Boolean(raw.is_active) : true,
+    stockStatus: raw.stockStatus || raw.stock_status || 'available',
+    sortOrder: raw.sortOrder ?? raw.sort_order ?? idx,
+  };
+}
+
+function toDbProductRow(p, idx = 0) {
+  return {
+    id: p.id,
+    name: p.name,
+    line: p.line,
+    gender: p.gender,
+    category: p.category,
+    scent_family: p.scentFamily,
+    occasion: p.occasion,
+    longevity: p.longevity,
+    sillage: p.sillage,
+    description: p.description,
+    notes: p.notes,
+    image_url: p.image,
+    variants: p.variants,
+    sections: p.sections,
+    is_active: p.isActive !== false,
+    stock_status: p.stockStatus || 'available',
+    sort_order: p.sortOrder ?? idx,
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function readLocal(key, fallback) {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+function writeLocal(key, value) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+    window.dispatchEvent(new Event('scentplus:data-updated'));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+export function getSavedSession() {
+  return readLocal(STORAGE_KEYS.session, null);
+}
+
+export function clearAdminSession() {
+  try {
+    window.localStorage.removeItem(STORAGE_KEYS.session);
+  } catch {
+    // ignore
+  }
+}
+
+function getAuthHeaders(token) {
+  const { anonKey } = getSupabaseConfig();
+  return {
+    apikey: anonKey,
+    Authorization: `Bearer ${token || anonKey}`,
+    'Content-Type': 'application/json',
+  };
+}
+
+export async function adminSignIn({ email, password, passcode }) {
+  const sb = getSupabaseConfig();
+  if (sb.enabled) {
+    const res = await fetch(`${sb.url}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: {
+        apikey: sb.anonKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.access_token) {
+      throw new Error(data.error_description || data.msg || 'Email atau password admin tidak valid.');
+    }
+    const session = {
+      mode: 'supabase',
+      email: data.user?.email || email,
+      accessToken: data.access_token,
+      loggedInAt: new Date().toISOString(),
+    };
+    writeLocal(STORAGE_KEYS.session, session);
+    return session;
+  }
+
+  const expectedPasscode = (import.meta.env.VITE_ADMIN_PASSCODE || 'scentplus2026').trim();
+  if ((passcode || '').trim() !== expectedPasscode) {
+    throw new Error('Passcode admin salah. (Default staging: scentplus2026)');
+  }
+  const session = {
+    mode: 'local',
+    email: 'admin@scentplusofficial.com',
+    accessToken: null,
+    loggedInAt: new Date().toISOString(),
+  };
+  writeLocal(STORAGE_KEYS.session, session);
+  return session;
+}
+
+export function getDefaultProducts() {
+  return DEFAULT_PRODUCTS.map((p, idx) => normalizeProduct(p, idx));
+}
+
+export async function loadStoreData({ includeInactive = false, accessToken = null } = {}) {
+  const sb = getSupabaseConfig();
+  const fallbackProducts = readLocal(STORAGE_KEYS.products, null)?.map((p, i) => normalizeProduct(p, i)) || getDefaultProducts();
+  const fallbackSettings = { ...DEFAULT_STORE_CONFIG, ...(readLocal(STORAGE_KEYS.settings, {}) || {}) };
+  const fallbackPromos = readLocal(STORAGE_KEYS.promos, null) || DEFAULT_PROMOS;
+
+  if (!sb.enabled) {
+    return {
+      mode: 'local',
+      products: includeInactive ? fallbackProducts : fallbackProducts.filter((p) => p.isActive !== false),
+      settings: fallbackSettings,
+      promos: fallbackPromos,
+    };
+  }
+
+  try {
+    const prodFilter = includeInactive ? '' : '&is_active=eq.true';
+    const [prodRes, setRes] = await Promise.all([
+      fetch(`${sb.url}/rest/v1/products?select=*&order=sort_order.asc${prodFilter}`, {
+        headers: getAuthHeaders(accessToken),
+      }),
+      fetch(`${sb.url}/rest/v1/store_settings?select=*`, {
+        headers: getAuthHeaders(accessToken),
+      }),
+    ]);
+
+    let products = fallbackProducts;
+    if (prodRes.ok) {
+      const rows = await prodRes.json();
+      if (Array.isArray(rows) && rows.length > 0) {
+        products = rows.map((r, i) => normalizeProduct(r, i));
+      }
+    }
+
+    let settings = fallbackSettings;
+    let promos = fallbackPromos;
+    if (setRes.ok) {
+      const rows = await setRes.json();
+      if (Array.isArray(rows)) {
+        const sRow = rows.find((r) => r.key === 'store_config');
+        const pRow = rows.find((r) => r.key === 'promo_cards');
+        if (sRow?.value) settings = { ...DEFAULT_STORE_CONFIG, ...sRow.value };
+        if (Array.isArray(pRow?.value) && pRow.value.length > 0) promos = pRow.value;
+      }
+    }
+
+    return {
+      mode: 'supabase',
+      products: includeInactive ? products : products.filter((p) => p.isActive !== false),
+      settings,
+      promos,
+    };
+  } catch {
+    return {
+      mode: 'local-fallback',
+      products: includeInactive ? fallbackProducts : fallbackProducts.filter((p) => p.isActive !== false),
+      settings: fallbackSettings,
+      promos: fallbackPromos,
+    };
+  }
+}
+
+export async function saveProduct(product, allProducts, accessToken = null) {
+  const normalized = normalizeProduct(product, product.sortOrder ?? allProducts.length);
+  const exists = allProducts.some((p) => p.id === normalized.id);
+  const nextProducts = exists
+    ? allProducts.map((p) => (p.id === normalized.id ? normalized : p))
+    : [...allProducts, normalized];
+
+  writeLocal(STORAGE_KEYS.products, nextProducts);
+
+  const sb = getSupabaseConfig();
+  if (sb.enabled && accessToken) {
+    const res = await fetch(`${sb.url}/rest/v1/products`, {
+      method: 'POST',
+      headers: {
+        ...getAuthHeaders(accessToken),
+        Prefer: 'resolution=merge-duplicates,return=representation',
+      },
+      body: JSON.stringify(toDbProductRow(normalized, normalized.sortOrder)),
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Gagal menyimpan ke Supabase: ${errText}`);
+    }
+  }
+  return nextProducts;
+}
+
+export async function deleteProduct(productId, allProducts, accessToken = null) {
+  const nextProducts = allProducts.filter((p) => p.id !== productId);
+  writeLocal(STORAGE_KEYS.products, nextProducts);
+
+  const sb = getSupabaseConfig();
+  if (sb.enabled && accessToken) {
+    const res = await fetch(`${sb.url}/rest/v1/products?id=eq.${encodeURIComponent(productId)}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders(accessToken),
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Gagal menghapus dari Supabase: ${errText}`);
+    }
+  }
+  return nextProducts;
+}
+
+export async function seedProductsToSupabase(products, accessToken) {
+  const sb = getSupabaseConfig();
+  if (!sb.enabled || !accessToken) {
+    throw new Error('Supabase belum terhubung atau sesi admin belum login.');
+  }
+  const rows = products.map((p, idx) => toDbProductRow(normalizeProduct(p, idx), idx));
+  const res = await fetch(`${sb.url}/rest/v1/products`, {
+    method: 'POST',
+    headers: {
+      ...getAuthHeaders(accessToken),
+      Prefer: 'resolution=merge-duplicates',
+    },
+    body: JSON.stringify(rows),
+  });
+  if (!res.ok) {
+    throw new Error(`Gagal seed produk: ${await res.text()}`);
+  }
+  return rows.length;
+}
+
+export async function saveSettingsAndPromos({ settings, promos }, accessToken = null) {
+  writeLocal(STORAGE_KEYS.settings, settings);
+  writeLocal(STORAGE_KEYS.promos, promos);
+
+  const sb = getSupabaseConfig();
+  if (sb.enabled && accessToken) {
+    const payload = [
+      { key: 'store_config', value: settings, updated_at: new Date().toISOString() },
+      { key: 'promo_cards', value: promos, updated_at: new Date().toISOString() },
+    ];
+    const res = await fetch(`${sb.url}/rest/v1/store_settings`, {
+      method: 'POST',
+      headers: {
+        ...getAuthHeaders(accessToken),
+        Prefer: 'resolution=merge-duplicates',
+      },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      throw new Error(`Gagal menyimpan pengaturan ke Supabase: ${await res.text()}`);
+    }
+  }
+}
+
+export function resetLocalOverrides() {
+  try {
+    window.localStorage.removeItem(STORAGE_KEYS.products);
+    window.localStorage.removeItem(STORAGE_KEYS.settings);
+    window.localStorage.removeItem(STORAGE_KEYS.promos);
+    window.dispatchEvent(new Event('scentplus:data-updated'));
+  } catch {
+    // ignore
+  }
+}
+
+export async function recordCheckoutLead({
+  customerName,
+  phone,
+  address,
+  notes,
+  cartItems,
+  subtotal,
+  discount,
+  total,
+  promoCode,
+}) {
+  const now = new Date();
+  const orderCode = `SP-${now.getFullYear().toString().slice(-2)}${String(now.getMonth() + 1).padStart(2, '0')}${String(
+    now.getDate()
+  ).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+  const lead = {
+    id: `local-${Date.now()}`,
+    order_code: orderCode,
+    customer_name: customerName,
+    customer_phone: phone,
+    customer_address: address,
+    customer_notes: notes || '',
+    items: cartItems.map((i) => ({
+      productId: i.productId,
+      name: i.name,
+      size: i.size,
+      price: i.price,
+      quantity: i.quantity,
+    })),
+    subtotal,
+    discount,
+    total,
+    promo_code: promoCode || null,
+    status: 'redirected_wa',
+    created_at: now.toISOString(),
+  };
+
+  const existing = readLocal(STORAGE_KEYS.orders, []);
+  writeLocal(STORAGE_KEYS.orders, [lead, ...existing].slice(0, 200));
+
+  const sb = getSupabaseConfig();
+  if (sb.enabled) {
+    try {
+      const dbLead = { ...lead };
+      delete dbLead.id;
+      await fetch(`${sb.url}/rest/v1/orders`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(dbLead),
+      });
+    } catch {
+      // Never block WhatsApp checkout if analytics/lead logging fails
+    }
+  }
+
+  return lead;
+}
+
+export async function loadOrders(accessToken = null) {
+  const localOrders = readLocal(STORAGE_KEYS.orders, []);
+  const sb = getSupabaseConfig();
+  if (!sb.enabled || !accessToken) return localOrders;
+
+  try {
+    const res = await fetch(`${sb.url}/rest/v1/orders?select=*&order=created_at.desc&limit=200`, {
+      headers: getAuthHeaders(accessToken),
+    });
+    if (res.ok) {
+      const rows = await res.json();
+      if (Array.isArray(rows)) return rows;
+    }
+  } catch {
+    // fallback
+  }
+  return localOrders;
+}
+
+export async function updateOrderStatus(orderId, status, orders, accessToken = null) {
+  const next = orders.map((o) => (o.id === orderId ? { ...o, status } : o));
+  writeLocal(STORAGE_KEYS.orders, next);
+
+  const sb = getSupabaseConfig();
+  if (sb.enabled && accessToken && !String(orderId).startsWith('local-')) {
+    const res = await fetch(`${sb.url}/rest/v1/orders?id=eq.${encodeURIComponent(orderId)}`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(accessToken),
+      body: JSON.stringify({ status }),
+    });
+    if (!res.ok) {
+      throw new Error(`Gagal mengubah status pesanan: ${await res.text()}`);
+    }
+  }
+  return next;
+}
