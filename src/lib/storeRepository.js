@@ -279,9 +279,13 @@ export async function adminSignIn({ email, password, passcode }) {
     return session;
   }
 
+  if (!import.meta.env.DEV && !import.meta.env.VITE_ADMIN_PASSCODE) {
+    throw new Error('Konfigurasi Supabase belum terpasang di environment.');
+  }
+
   const expectedPasscode = (import.meta.env.VITE_ADMIN_PASSCODE || 'scentplus2026').trim();
   if ((passcode || '').trim() !== expectedPasscode) {
-    throw new Error('Passcode admin salah. (Default staging: scentplus2026)');
+    throw new Error('Passcode admin salah.');
   }
   const session = {
     mode: 'local',
@@ -289,12 +293,22 @@ export async function adminSignIn({ email, password, passcode }) {
     accessToken: null,
     loggedInAt: new Date().toISOString(),
   };
-  writeLocal(STORAGE_KEYS.session, session);
+  writeLocal(STORAGE_KEYS.session, session, false);
   return session;
 }
 
 export function getDefaultProducts() {
   return DEFAULT_PRODUCTS.map((p, idx) => normalizeProduct(p, idx));
+}
+
+export function getCachedStoreData() {
+  const cachedProducts = readLocal(STORAGE_KEYS.products, null);
+  const products = Array.isArray(cachedProducts) && cachedProducts.length > 0
+    ? cachedProducts.map((p, i) => normalizeProduct(p, i)).filter((p) => p.isActive !== false)
+    : getDefaultProducts();
+  const settings = { ...DEFAULT_STORE_CONFIG, ...(readLocal(STORAGE_KEYS.settings, {}) || {}) };
+  const promos = readLocal(STORAGE_KEYS.promos, null) || DEFAULT_PROMOS;
+  return { products, settings, promos };
 }
 
 export async function loadStoreData({ includeInactive = false, accessToken = null } = {}) {
@@ -328,6 +342,12 @@ export async function loadStoreData({ includeInactive = false, accessToken = nul
       const rows = await prodRes.json();
       if (Array.isArray(rows) && rows.length > 0) {
         products = rows.map((r, i) => normalizeProduct(r, i));
+        if (includeInactive) {
+          writeLocal(STORAGE_KEYS.products, products, false);
+        } else {
+          // Cache active storefront products for instant zero-flash load on next visit
+          writeLocal(STORAGE_KEYS.products, products, false);
+        }
       }
     }
 
@@ -338,8 +358,14 @@ export async function loadStoreData({ includeInactive = false, accessToken = nul
       if (Array.isArray(rows)) {
         const sRow = rows.find((r) => r.key === 'store_config');
         const pRow = rows.find((r) => r.key === 'promo_cards');
-        if (sRow?.value) settings = { ...DEFAULT_STORE_CONFIG, ...sRow.value };
-        if (Array.isArray(pRow?.value) && pRow.value.length > 0) promos = pRow.value;
+        if (sRow?.value) {
+          settings = { ...DEFAULT_STORE_CONFIG, ...sRow.value };
+          writeLocal(STORAGE_KEYS.settings, settings, false);
+        }
+        if (Array.isArray(pRow?.value) && pRow.value.length > 0) {
+          promos = pRow.value;
+          writeLocal(STORAGE_KEYS.promos, promos, false);
+        }
       }
     }
 
@@ -585,6 +611,34 @@ export async function updateOrderStatus(orderId, status, orders, accessToken = n
   return next;
 }
 
+async function compressImageForUpload(file, maxDim = 1000, quality = 0.85) {
+  try {
+    if (typeof document === 'undefined' || !file.type.startsWith('image/')) return file;
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+    const targetW = Math.max(1, Math.round(bitmap.width * scale));
+    const targetH = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      bitmap.close?.();
+      return file;
+    }
+    ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+    bitmap.close?.();
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
+    if (blob && blob.size > 0 && blob.size < file.size) {
+      return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' });
+    }
+  } catch {
+    // Fallback to original file
+  }
+  return file;
+}
+
 export async function uploadProductImage(file, accessToken = null) {
   if (!file) throw new Error('Pilih file foto terlebih dahulu.');
   if (!file.type.startsWith('image/')) {
@@ -599,24 +653,26 @@ export async function uploadProductImage(file, accessToken = null) {
     throw new Error('Upload foto butuh mode Supabase Live (login admin).');
   }
 
-  const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const baseName = file.name
+  const optimizedFile = await compressImageForUpload(file);
+
+  const ext = (optimizedFile.name.split('.').pop() || 'webp').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const baseName = optimizedFile.name
     .replace(/\.[^.]+$/, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 40) || 'bottle';
-  const objectPath = `${Date.now()}-${baseName}.${ext || 'png'}`;
+  const objectPath = `${Date.now()}-${baseName}.${ext || 'webp'}`;
 
   const res = await adminFetch(
     `${sb.url}/storage/v1/object/product-images/${objectPath}`,
     {
       method: 'POST',
       headers: {
-        'Content-Type': file.type,
+        'Content-Type': optimizedFile.type,
         'x-upsert': 'true',
       },
-      body: file,
+      body: optimizedFile,
     },
     accessToken
   );

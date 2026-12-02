@@ -123,6 +123,31 @@ export default function AdminPanel() {
   };
 
   useEffect(() => {
+    const prevTitle = document.title;
+    document.title = 'Admin Panel | SCENTPLUS Official';
+    let robotsMeta = document.querySelector('meta[name="robots"]');
+    const created = !robotsMeta;
+    if (!robotsMeta) {
+      robotsMeta = document.createElement('meta');
+      robotsMeta.name = 'robots';
+      document.head.appendChild(robotsMeta);
+    }
+    const prevRobots = robotsMeta.getAttribute('content');
+    robotsMeta.setAttribute('content', 'noindex, nofollow');
+
+    return () => {
+      document.title = prevTitle;
+      if (created) {
+        robotsMeta.remove();
+      } else if (prevRobots !== null) {
+        robotsMeta.setAttribute('content', prevRobots);
+      } else {
+        robotsMeta.removeAttribute('content');
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     const onSessionUpdated = (e) => {
       if (e.detail) setSession(e.detail);
     };
@@ -266,16 +291,29 @@ export default function AdminPanel() {
 
   const handleExportJson = () => {
     const blob = new Blob(
-      [JSON.stringify({ exportedAt: new Date().toISOString(), products, settings, promos }, null, 2)],
+      [
+        JSON.stringify(
+          {
+            exportedAt: new Date().toISOString(),
+            products,
+            settings,
+            promos,
+            orders,
+            favoriteStats,
+          },
+          null,
+          2
+        ),
+      ],
       { type: 'application/json' }
     );
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `scentplus-catalog-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `scentplus-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('Snapshot JSON katalog berhasil diunduh.');
+    showToast('Backup JSON lengkap (katalog, promo & lead) berhasil diunduh.');
   };
 
   const handleResetDefault = () => {
@@ -349,7 +387,15 @@ export default function AdminPanel() {
           {!sbConfig.enabled && (
             <div className="mt-4 p-3 rounded-xl bg-[var(--color-surface-50)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-ink-700)]">
               <p>
-                <strong className="text-[var(--color-ink-950)]">Mode Preview Staging:</strong> Masukkan passcode tim (<code className="font-bold">scentplus2026</code>) untuk mencoba seluruh fitur admin.
+                {import.meta.env.DEV ? (
+                  <>
+                    <strong className="text-[var(--color-ink-950)]">Mode Dev Lokal:</strong> Masukkan passcode tim (<code className="font-bold">scentplus2026</code>) untuk mencoba fitur admin.
+                  </>
+                ) : (
+                  <>
+                    <strong className="text-[#9B1C1C]">Konfigurasi Supabase belum aktif:</strong> Pastikan variabel <code className="font-bold">VITE_SUPABASE_URL</code> dan <code className="font-bold">VITE_SUPABASE_ANON_KEY</code> terpasang di Vercel.
+                  </>
+                )}
               </p>
             </div>
           )}

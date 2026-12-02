@@ -17,9 +17,9 @@ import {
 } from './components/DrawersAndModals';
 import Footer from './components/Footer';
 import { ArrowRightIcon, BagIcon } from './components/Icons';
-import { CATEGORIES, PRODUCTS } from './data/catalog';
+import { CATEGORIES } from './data/catalog';
 import { STORE_CONFIG, formatRupiah } from './config/store';
-import { DEFAULT_PROMOS, loadStoreData, recordFavoriteEvent } from './lib/storeRepository';
+import { getCachedStoreData, loadStoreData, recordFavoriteEvent } from './lib/storeRepository';
 
 const WISHLIST_STORAGE_KEY = 'scentplus_user_wishlist_v1';
 
@@ -58,9 +58,10 @@ function SectionHeading({ title, actionLabel, onAction }) {
 
 export default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(checkIsAdminRoute);
-  const [products, setProducts] = useState(PRODUCTS);
-  const [promos, setPromos] = useState(DEFAULT_PROMOS);
-  const [storeSettings, setStoreSettings] = useState(STORE_CONFIG);
+  const initialCache = useMemo(() => getCachedStoreData(), []);
+  const [products, setProducts] = useState(initialCache.products);
+  const [promos, setPromos] = useState(initialCache.promos);
+  const [storeSettings, setStoreSettings] = useState(initialCache.settings);
 
   const [cart, setCart] = useState({});
   const [wishlist, setWishlist] = useState(() => {

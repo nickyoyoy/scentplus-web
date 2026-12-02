@@ -132,6 +132,21 @@ create policy "Admin read favorite events"
   with check (true);
 
 -- ==========================================
+-- PROTEKSI ANTI-SPAM & VALIDASI DATA DASAR
+alter table public.orders
+  drop constraint if exists orders_valid_name_len,
+  add constraint orders_valid_name_len check (char_length(trim(customer_name)) between 2 and 120),
+  drop constraint if exists orders_valid_phone_len,
+  add constraint orders_valid_phone_len check (char_length(trim(customer_phone)) between 8 and 25),
+  drop constraint if exists orders_valid_total,
+  add constraint orders_valid_total check (total >= 0 and subtotal >= 0);
+
+alter table public.favorite_events
+  drop constraint if exists favorite_events_valid_action,
+  add constraint favorite_events_valid_action check (action in ('add', 'remove')),
+  drop constraint if exists favorite_events_valid_product_id,
+  add constraint favorite_events_valid_product_id check (char_length(trim(product_id)) between 1 and 100);
+
 -- SUPABASE STORAGE BUCKET UNTUK FOTO PRODUK
 -- ==========================================
 insert into storage.buckets (id, name, public)
