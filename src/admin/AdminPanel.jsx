@@ -3,6 +3,7 @@ import { CATEGORIES } from '../data/catalog';
 import { formatRupiah } from '../config/store';
 import {
   AVAILABLE_BOTTLE_IMAGES,
+  getDefaultProducts,
   getSupabaseConfig,
   getSavedSession,
   clearAdminSession,
@@ -190,8 +191,9 @@ export default function AdminPanel() {
   const handleSeedSupabase = async () => {
     setSaving(true);
     try {
-      const count = await seedProductsToSupabase(products, session?.accessToken);
-      showToast(`Berhasil menyinkronkan ${count} produk ke Dokploy Supabase!`);
+      const mergedProducts = await seedProductsToSupabase(products, session?.accessToken);
+      setProducts(mergedProducts);
+      showToast(`Berhasil menyinkronkan ${mergedProducts.length} produk lengkap ke Supabase!`);
     } catch (err) {
       showToast(err.message || 'Gagal sinkronisasi ke Supabase.');
     } finally {
@@ -243,6 +245,12 @@ export default function AdminPanel() {
       );
     });
   }, [products, search, categoryFilter]);
+
+  const defaultProducts = useMemo(() => getDefaultProducts(), []);
+  const missingDefaultsCount = useMemo(
+    () => defaultProducts.filter((dp) => !products.some((p) => p.id === dp.id)).length,
+    [defaultProducts, products]
+  );
 
   const stats = useMemo(() => {
     const activeCount = products.filter((p) => p.isActive !== false).length;
@@ -504,6 +512,27 @@ export default function AdminPanel() {
         {/* TAB 2: KATALOG PRODUK */}
         {activeTab === 'catalog' && (
           <div className="space-y-4">
+            {sbConfig.enabled && missingDefaultsCount > 0 && (
+              <div className="rounded-2xl bg-[#FCF7E8] border border-[#EBC254] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs sm:text-sm font-bold text-[#1C1917]">
+                    Ada {missingDefaultsCount} produk bawaan SCENTPLUS yang belum masuk ke database Supabase.
+                  </p>
+                  <p className="text-xs text-[#57534E] mt-0.5">
+                    Klik tombol di samping untuk mengembalikan semua produk tanpa menimpa editan yang sudah tersimpan.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={handleSeedSupabase}
+                  className="min-h-10 px-4 rounded-xl bg-[var(--color-ink-950)] text-white text-xs font-bold hover:bg-[var(--color-accent-900)] shrink-0 disabled:opacity-50"
+                >
+                  {saving ? 'Menyinkronkan...' : `Pulihkan ${missingDefaultsCount} Produk Sekarang`}
+                </button>
+              </div>
+            )}
+
             <div className="rounded-2xl bg-white border border-[var(--color-border-subtle)] p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div className="flex flex-col sm:flex-row gap-2.5 flex-1">
                 <div className="relative flex-1 max-w-sm">
@@ -978,7 +1007,9 @@ export default function AdminPanel() {
                   onClick={handleSeedSupabase}
                   className="min-h-10 px-4 rounded-xl bg-[var(--color-accent-900)] text-white text-xs font-semibold hover:bg-[var(--color-accent-800)] disabled:opacity-40"
                 >
-                  Seed {products.length} Produk Aktif ke Supabase
+                  {saving
+                    ? 'Menyinkronkan...'
+                    : `Seed & Pulihkan ${Math.max(products.length, defaultProducts.length)} Produk ke Supabase`}
                 </button>
                 <button
                   type="button"

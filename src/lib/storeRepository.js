@@ -320,12 +320,27 @@ export async function deleteProduct(productId, allProducts, accessToken = null) 
   return nextProducts;
 }
 
+export function mergeWithDefaultProducts(existingProducts = []) {
+  const byId = new Map((existingProducts || []).map((p) => [p.id, p]));
+  const merged = getDefaultProducts().map((def, idx) =>
+    byId.has(def.id) ? normalizeProduct(byId.get(def.id), idx) : def
+  );
+  for (const p of existingProducts || []) {
+    if (!merged.some((m) => m.id === p.id)) {
+      merged.push(normalizeProduct(p, merged.length));
+    }
+  }
+  return merged;
+}
+
 export async function seedProductsToSupabase(products, accessToken) {
   const sb = getSupabaseConfig();
   if (!sb.enabled || !accessToken) {
     throw new Error('Supabase belum terhubung atau sesi admin belum login.');
   }
-  const rows = products.map((p, idx) => toDbProductRow(normalizeProduct(p, idx), idx));
+  const merged = mergeWithDefaultProducts(products);
+  writeLocal(STORAGE_KEYS.products, merged);
+  const rows = merged.map((p, idx) => toDbProductRow(normalizeProduct(p, idx), idx));
   const res = await fetch(`${sb.url}/rest/v1/products`, {
     method: 'POST',
     headers: {
@@ -337,7 +352,7 @@ export async function seedProductsToSupabase(products, accessToken) {
   if (!res.ok) {
     throw new Error(`Gagal seed produk: ${await res.text()}`);
   }
-  return rows.length;
+  return merged;
 }
 
 export async function saveSettingsAndPromos({ settings, promos }, accessToken = null) {
