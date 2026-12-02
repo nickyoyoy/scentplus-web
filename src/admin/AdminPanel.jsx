@@ -275,17 +275,13 @@ export default function AdminPanel() {
             Kelola katalog parfum, harga ukuran 50ml &amp; 100ml, promo homepage, serta lead checkout WACommerce.
           </p>
 
-          <div className="mt-4 p-3 rounded-xl bg-[var(--color-surface-50)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-ink-700)]">
-            {sbConfig.enabled ? (
+          {!sbConfig.enabled && (
+            <div className="mt-4 p-3 rounded-xl bg-[var(--color-surface-50)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-ink-700)]">
               <p>
-                <strong className="text-[var(--color-accent-900)]">Mode Supabase Live:</strong> Login menggunakan akun admin Dokploy Supabase Anda.
+                <strong className="text-[var(--color-ink-950)]">Mode Preview Staging:</strong> Masukkan passcode tim (<code className="font-bold">scentplus2026</code>) untuk mencoba seluruh fitur admin.
               </p>
-            ) : (
-              <p>
-                <strong className="text-[var(--color-ink-950)]">Mode Preview Staging:</strong> Kredensial Supabase belum terpasang. Masukkan passcode tim (<code className="font-bold">scentplus2026</code>) untuk mencoba seluruh fitur admin.
-              </p>
-            )}
-          </div>
+            </div>
+          )}
 
           <form onSubmit={handleLogin} className="mt-5 space-y-4">
             {loginError && (
