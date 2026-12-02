@@ -73,6 +73,7 @@ export default function Header({
               <input
                 id="cari-parfum-desktop"
                 type="search"
+                autoComplete="off"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Cari Dominant Wild, Staycation, BC..."
@@ -165,6 +166,8 @@ export default function Header({
             <input
               id="cari-parfum-mobile"
               type="search"
+              enterKeyHint="search"
+              autoComplete="off"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Cari Dominant Wild, Staycation, oud..."

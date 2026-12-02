@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback, Suspense, lazy } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useDeferredValue, Suspense, lazy } from 'react';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
 import CategorySection from './components/CategorySection';
@@ -259,8 +259,10 @@ export default function App() {
     return counts;
   }, [products]);
 
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+
   const filteredCatalog = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = deferredSearchQuery.trim().toLowerCase();
     if (q) {
       return products.filter((p) => {
         const allNotes = [...p.notes.top, ...p.notes.middle, ...p.notes.base]
@@ -279,7 +281,7 @@ export default function App() {
       return products.filter((p) => p.category === activeCategory);
     }
     return products;
-  }, [searchQuery, activeCategory, showAllCatalog, products]);
+  }, [deferredSearchQuery, activeCategory, showAllCatalog, products]);
 
   const activeCategoryName =
     CATEGORIES.find((c) => c.id === activeCategory)?.name || '';
