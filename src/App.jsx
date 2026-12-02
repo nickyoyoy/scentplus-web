@@ -58,6 +58,7 @@ export default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(checkIsAdminRoute);
   const [products, setProducts] = useState(PRODUCTS);
   const [promos, setPromos] = useState(DEFAULT_PROMOS);
+  const [storeSettings, setStoreSettings] = useState(STORE_CONFIG);
 
   const [cart, setCart] = useState({});
   const [wishlist, setWishlist] = useState([]);
@@ -80,6 +81,9 @@ export default function App() {
       }
       if (Array.isArray(data.promos) && data.promos.length > 0) {
         setPromos(data.promos);
+      }
+      if (data.settings) {
+        setStoreSettings(data.settings);
       }
     };
     syncData();
@@ -410,6 +414,7 @@ export default function App() {
       <ScentDetailModal
         product={inspected?.product}
         initialVariant={inspected?.variant}
+        storeSettings={storeSettings}
         onClose={() => setInspected(null)}
         onAdd={handleAddToCart}
       />
@@ -418,6 +423,7 @@ export default function App() {
         isOpen={cartOpen}
         onClose={() => setCartOpen(false)}
         cartItems={cartItems}
+        storeSettings={storeSettings}
         promoApplied={promoApplied}
         onApplyPromo={() => setPromoApplied(true)}
         onRemovePromo={() => setPromoApplied(false)}

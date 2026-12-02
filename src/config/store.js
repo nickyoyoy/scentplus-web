@@ -53,6 +53,7 @@ export function buildWhatsAppCheckoutUrl({
   phone,
   address,
   notes,
+  storeConfig = STORE_CONFIG,
 }) {
   const lines = [
     'Halo CS Scentplus, saya ingin melakukan pemesanan melalui Website Resmi:',
@@ -70,12 +71,12 @@ export function buildWhatsAppCheckoutUrl({
 
   lines.push('');
   lines.push(`Subtotal: ${formatRupiah(subtotal)}`);
-  if (promoApplied && discount > 0) {
-    lines.push(`Kode Promo (${STORE_CONFIG.promoCode}): -${formatRupiah(discount)}`);
+  if (promoApplied && discount > 0 && storeConfig.promoCode) {
+    lines.push(`Kode Promo (${storeConfig.promoCode}): -${formatRupiah(discount)}`);
   }
   lines.push(`*Estimasi Total: ${formatRupiah(total)}*`);
 
-  if (total >= STORE_CONFIG.freeShippingThreshold) {
+  if (storeConfig.freeShippingThreshold > 0 && total >= storeConfig.freeShippingThreshold) {
     lines.push('Status Ongkir: Memenuhi syarat promo Gratis Ongkir');
   }
 
@@ -91,5 +92,6 @@ export function buildWhatsAppCheckoutUrl({
   lines.push('Mohon dibantu cek ongkir dan info pembayarannya ya min. Terima kasih!');
 
   const encoded = encodeURIComponent(lines.join('\n'));
-  return `https://wa.me/${STORE_CONFIG.whatsappCsNumber}?text=${encoded}`;
+  const waNumber = storeConfig.whatsappCsNumber || STORE_CONFIG.whatsappCsNumber;
+  return `https://wa.me/${waNumber}?text=${encoded}`;
 }

@@ -28,7 +28,13 @@ function useEscapeToClose(isOpen, onClose) {
   }, [isOpen, onClose]);
 }
 
-export function ScentDetailModal({ product, initialVariant, onClose, onAdd }) {
+export function ScentDetailModal({
+  product,
+  initialVariant,
+  storeSettings = STORE_CONFIG,
+  onClose,
+  onAdd,
+}) {
   useEscapeToClose(Boolean(product), onClose);
   const [selectedVariant, setSelectedVariant] = useState(initialVariant || product?.variants[0]);
 
@@ -40,7 +46,8 @@ export function ScentDetailModal({ product, initialVariant, onClose, onAdd }) {
 
   if (!product || !selectedVariant) return null;
 
-  const quickWaUrl = `https://wa.me/${STORE_CONFIG.whatsappCsNumber}?text=${encodeURIComponent(
+  const waNumber = storeSettings.whatsappCsNumber || STORE_CONFIG.whatsappCsNumber;
+  const quickWaUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
     `Halo CS Scentplus, saya tertarik pesan ${product.name} (${selectedVariant.size}) - ${formatRupiah(
       selectedVariant.price
     )}. Apakah stok tersedia?`
@@ -211,6 +218,7 @@ export function CartDrawer({
   isOpen,
   onClose,
   cartItems,
+  storeSettings = STORE_CONFIG,
   promoApplied,
   onApplyPromo,
   onRemovePromo,
@@ -239,24 +247,31 @@ export function CartDrawer({
 
   if (!isOpen) return null;
 
+  const activePromoCode = (storeSettings.promoCode || '').trim().toUpperCase();
+  const activeDiscountRate = Number(storeSettings.promoDiscountRate) || 0;
+  const hasPromoFeature = Boolean(activePromoCode && activeDiscountRate > 0);
+  const freeShippingThreshold = Number(storeSettings.freeShippingThreshold) || 0;
+
   const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const discount = promoApplied ? Math.round(subtotal * STORE_CONFIG.promoDiscountRate) : 0;
+  const discount = hasPromoFeature && promoApplied ? Math.round(subtotal * activeDiscountRate) : 0;
   const total = Math.max(0, subtotal - discount);
-  const remainingForFreeShipping = Math.max(0, STORE_CONFIG.freeShippingThreshold - total);
+  const remainingForFreeShipping =
+    freeShippingThreshold > 0 ? Math.max(0, freeShippingThreshold - total) : 0;
 
   const handlePromoSubmit = (e) => {
     e.preventDefault();
+    if (!hasPromoFeature) return;
     const cleaned = promoInput.trim().toUpperCase();
     if (!cleaned) {
       setPromoError('Masukkan kode promo terlebih dahulu.');
       return;
     }
-    if (cleaned === STORE_CONFIG.promoCode) {
+    if (cleaned === activePromoCode) {
       onApplyPromo();
       setPromoError('');
       setPromoInput('');
     } else {
-      setPromoError(`Kode "${cleaned}" tidak valid. Gunakan ${STORE_CONFIG.promoCode}.`);
+      setPromoError(`Kode "${cleaned}" tidak valid. Gunakan ${activePromoCode}.`);
     }
   };
 
@@ -276,18 +291,19 @@ export function CartDrawer({
       subtotal,
       discount,
       total,
-      promoCode: promoApplied ? STORE_CONFIG.promoCode : null,
+      promoCode: hasPromoFeature && promoApplied ? activePromoCode : null,
     });
     const waUrl = buildWhatsAppCheckoutUrl({
       cartItems,
       subtotal,
       discount,
-      promoApplied,
+      promoApplied: hasPromoFeature && promoApplied,
       total,
       customerName: customerName.trim(),
       phone: phone.trim(),
       address: address.trim(),
       notes,
+      storeConfig: storeSettings,
     });
     setLastWaUrl(waUrl);
     window.open(waUrl, '_blank', 'noopener,noreferrer');
@@ -451,21 +467,23 @@ export function CartDrawer({
             </form>
           ) : (
             <div className="space-y-4">
-              <div className="p-3.5 rounded-xl bg-[var(--color-accent-50)] border border-[var(--color-accent-100)]">
-                <p className="text-xs font-semibold text-[var(--color-accent-950)]">
-                  {remainingForFreeShipping === 0
-                    ? 'Selamat, pesanan Anda memenuhi syarat Gratis Ongkir.'
-                    : `Tambah ${formatRupiah(remainingForFreeShipping)} lagi untuk promo Gratis Ongkir.`}
-                </p>
-                <div className="mt-2 h-2 rounded-full bg-white overflow-hidden">
-                  <div
-                    className="h-full bg-[var(--color-accent-900)] transition-all"
-                    style={{
-                      width: `${Math.min(100, (total / STORE_CONFIG.freeShippingThreshold) * 100)}%`,
-                    }}
-                  />
+              {freeShippingThreshold > 0 && (
+                <div className="p-3.5 rounded-xl bg-[var(--color-accent-50)] border border-[var(--color-accent-100)]">
+                  <p className="text-xs font-semibold text-[var(--color-accent-950)]">
+                    {remainingForFreeShipping === 0
+                      ? 'Selamat, pesanan Anda memenuhi syarat Gratis Ongkir.'
+                      : `Tambah ${formatRupiah(remainingForFreeShipping)} lagi untuk promo Gratis Ongkir.`}
+                  </p>
+                  <div className="mt-2 h-2 rounded-full bg-white overflow-hidden">
+                    <div
+                      className="h-full bg-[var(--color-accent-900)] transition-all"
+                      style={{
+                        width: `${Math.min(100, (total / freeShippingThreshold) * 100)}%`,
+                      }}
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
               <ul className="divide-y divide-[var(--color-surface-100)]">
                 {cartItems.map((item) => (
@@ -525,49 +543,51 @@ export function CartDrawer({
                 ))}
               </ul>
 
-              <div className="pt-3 border-t border-[var(--color-surface-100)]">
-                {promoApplied ? (
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-accent-50)] text-xs">
-                    <span className="font-bold text-[var(--color-accent-950)]">
-                      Kode {STORE_CONFIG.promoCode} aktif (Diskon 10%)
-                    </span>
-                    <button
-                      type="button"
-                      onClick={onRemovePromo}
-                      className="font-semibold text-[#C53030] underline hover:no-underline min-h-9 px-2"
-                    >
-                      Hapus
-                    </button>
-                  </div>
-                ) : (
-                  <form onSubmit={handlePromoSubmit} className="space-y-1.5">
-                    <label htmlFor="kode-promo-scent" className="block text-xs font-semibold text-[var(--color-ink-700)]">
-                      Kode promo (coba {STORE_CONFIG.promoCode})
-                    </label>
-                    <div className="flex gap-2">
-                      <input
-                        id="kode-promo-scent"
-                        type="text"
-                        value={promoInput}
-                        onChange={(e) => setPromoInput(e.target.value)}
-                        placeholder={`Masukkan ${STORE_CONFIG.promoCode}`}
-                        className="flex-1 h-11 px-3.5 rounded-xl border border-[var(--color-border-subtle)] text-sm text-[var(--color-ink-950)]"
-                      />
+              {hasPromoFeature && (
+                <div className="pt-3 border-t border-[var(--color-surface-100)]">
+                  {promoApplied ? (
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-accent-50)] text-xs">
+                      <span className="font-bold text-[var(--color-accent-950)]">
+                        Kode {activePromoCode} aktif (Diskon {Math.round(activeDiscountRate * 100)}%)
+                      </span>
                       <button
-                        type="submit"
-                        className="min-h-11 px-4 rounded-xl bg-[var(--color-ink-950)] text-white text-sm font-semibold hover:bg-[var(--color-accent-900)]"
+                        type="button"
+                        onClick={onRemovePromo}
+                        className="font-semibold text-[#C53030] underline hover:no-underline min-h-9 px-2"
                       >
-                        Pakai
+                        Hapus
                       </button>
                     </div>
-                    {promoError && (
-                      <p role="alert" className="text-xs font-semibold text-[#C53030]">
-                        {promoError}
-                      </p>
-                    )}
-                  </form>
-                )}
-              </div>
+                  ) : (
+                    <form onSubmit={handlePromoSubmit} className="space-y-1.5">
+                      <label htmlFor="kode-promo-scent" className="block text-xs font-semibold text-[var(--color-ink-700)]">
+                        Kode promo ({activePromoCode})
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          id="kode-promo-scent"
+                          type="text"
+                          value={promoInput}
+                          onChange={(e) => setPromoInput(e.target.value)}
+                          placeholder={`Masukkan ${activePromoCode}`}
+                          className="flex-1 h-11 px-3.5 rounded-xl border border-[var(--color-border-subtle)] text-sm text-[var(--color-ink-950)]"
+                        />
+                        <button
+                          type="submit"
+                          className="min-h-11 px-4 rounded-xl bg-[var(--color-ink-950)] text-white text-sm font-semibold hover:bg-[var(--color-accent-900)]"
+                        >
+                          Pakai
+                        </button>
+                      </div>
+                      {promoError && (
+                        <p role="alert" className="text-xs font-semibold text-[#C53030]">
+                          {promoError}
+                        </p>
+                      )}
+                    </form>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -583,7 +603,7 @@ export function CartDrawer({
                   </div>
                   {discount > 0 && (
                     <div className="flex justify-between text-[var(--color-accent-900)] font-semibold">
-                      <span>Diskon ({STORE_CONFIG.promoCode})</span>
+                      <span>Diskon ({activePromoCode})</span>
                       <span>-{formatRupiah(discount)}</span>
                     </div>
                   )}
