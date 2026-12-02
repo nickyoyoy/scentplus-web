@@ -264,15 +264,21 @@ export default function App() {
   const filteredCatalog = useMemo(() => {
     const q = deferredSearchQuery.trim().toLowerCase();
     if (q) {
+      const text = (v) => String(v || '').toLowerCase();
       return products.filter((p) => {
-        const allNotes = [...p.notes.top, ...p.notes.middle, ...p.notes.base]
+        const allNotes = [
+          ...(p.notes?.top || []),
+          ...(p.notes?.middle || []),
+          ...(p.notes?.base || []),
+        ]
           .join(' ')
           .toLowerCase();
         return (
-          p.name.toLowerCase().includes(q) ||
-          p.scentFamily.toLowerCase().includes(q) ||
-          p.gender.toLowerCase().includes(q) ||
-          p.occasion.toLowerCase().includes(q) ||
+          text(p.name).includes(q) ||
+          text(p.scentFamily).includes(q) ||
+          text(p.gender).includes(q) ||
+          text(p.occasion).includes(q) ||
+          text(p.line).includes(q) ||
           allNotes.includes(q)
         );
       });
@@ -282,6 +288,24 @@ export default function App() {
     }
     return products;
   }, [deferredSearchQuery, activeCategory, showAllCatalog, products]);
+
+  // Auto-scroll to results while typing so shoppers actually see them
+  useEffect(() => {
+    if (!searchQuery.trim()) return undefined;
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById('koleksi');
+      if (!el) return;
+      const top = el.getBoundingClientRect().top;
+      const headerOffset = 130;
+      if (top > window.innerHeight * 0.6 || top < 0) {
+        window.scrollTo({
+          top: window.scrollY + top - headerOffset,
+          behavior: 'smooth',
+        });
+      }
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
 
   const activeCategoryName =
     CATEGORIES.find((c) => c.id === activeCategory)?.name || '';
