@@ -29,6 +29,10 @@ export const AVAILABLE_BOTTLE_IMAGES = [
   { label: 'PLACE BC 100ml (Editorial)', url: '/images/scentplus/BC/PLACE%20BC%20100ml.jpg' },
   { label: 'WG BC 50ml', url: '/images/scentplus/BC/WG%20BC%2050ml.png' },
   { label: 'WG BC 100ml (Editorial)', url: '/images/scentplus/BC/WG%20BC%20100ml.jpg' },
+  { label: 'MR CRUSH SPECIAL EDITION', url: '/images/scentplus/MR-CRUSH-SPECIAL-EDITION.png' },
+  { label: 'Elite 35ml', url: '/images/scentplus/ELITE-35ml.png' },
+  { label: 'Elite 50ml', url: '/images/scentplus/ELITE-50ml.png' },
+  { label: 'Elite 100ml', url: '/images/scentplus/ELITE-100ml.png' },
 ];
 
 export const DEFAULT_PROMOS = [
