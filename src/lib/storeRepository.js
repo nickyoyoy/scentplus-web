@@ -31,8 +31,8 @@ export const AVAILABLE_BOTTLE_IMAGES = [
   { label: 'WG BC 100ml (Editorial)', url: '/images/scentplus/BC/WG%20BC%20100ml.jpg' },
   { label: 'MR CRUSH SPECIAL EDITION', url: '/images/scentplus/MR-CRUSH-SPECIAL-EDITION.png' },
   { label: 'Elite 35ml', url: '/images/scentplus/ELITE-35ml.png' },
-  { label: 'Elite 50ml', url: '/images/scentplus/ELITE-50ml.png' },
-  { label: 'Elite 100ml', url: '/images/scentplus/ELITE-100ml.png' },
+  { label: 'Elite 50ml', url: '/images/scentplus/ELITE-50ml-v2.png' },
+  { label: 'Elite 100ml', url: '/images/scentplus/ELITE-100ml-v2.png' },
 ];
 
 export const DEFAULT_PROMOS = [
@@ -84,7 +84,14 @@ export function getSupabaseConfig() {
   };
 }
 
+function resolveFreshImageUrl(url) {
+  if (url === '/images/scentplus/ELITE-50ml.png') return '/images/scentplus/ELITE-50ml-v2.png';
+  if (url === '/images/scentplus/ELITE-100ml.png') return '/images/scentplus/ELITE-100ml-v2.png';
+  return url;
+}
+
 export function normalizeProduct(raw, idx = 0) {
+  const baseImage = resolveFreshImageUrl(raw.image || raw.image_url || '/images/scentplus/STAYCATION%20PNG.png');
   return {
     id: raw.id,
     name: raw.name || 'Produk Baru',
@@ -101,10 +108,10 @@ export function normalizeProduct(raw, idx = 0) {
       middle: Array.isArray(raw.notes?.middle) ? raw.notes.middle : [],
       base: Array.isArray(raw.notes?.base) ? raw.notes.base : [],
     },
-    image: raw.image || raw.image_url || '/images/scentplus/STAYCATION%20PNG.png',
+    image: baseImage,
     variants: Array.isArray(raw.variants) && raw.variants.length > 0
-      ? raw.variants
-      : [{ size: '50ml', price: 219000, image: raw.image || raw.image_url || '/images/scentplus/STAYCATION%20PNG.png' }],
+      ? raw.variants.map((v) => ({ ...v, image: resolveFreshImageUrl(v.image || baseImage) }))
+      : [{ size: '50ml', price: 219000, image: baseImage }],
     sections: Array.isArray(raw.sections) ? raw.sections : ['featured'],
     isActive: raw.isActive !== undefined ? Boolean(raw.isActive) : raw.is_active !== undefined ? Boolean(raw.is_active) : true,
     stockStatus: raw.stockStatus || raw.stock_status || 'available',
