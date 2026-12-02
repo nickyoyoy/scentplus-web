@@ -50,6 +50,14 @@ create table if not exists public.store_settings (
 );
 
 -- ==========================================
+-- GRANT HAK AKSES API (Data API Roles)
+-- ==========================================
+grant usage on schema public to anon, authenticated;
+grant select on public.products, public.store_settings to anon, authenticated;
+grant insert on public.orders to anon, authenticated;
+grant all on public.products, public.orders, public.store_settings to authenticated;
+
+-- ==========================================
 -- ROW LEVEL SECURITY (RLS) - WAJIB AKTIF
 -- ==========================================
 alter table public.products enable row level security;
