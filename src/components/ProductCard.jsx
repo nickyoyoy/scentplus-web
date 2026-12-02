@@ -12,9 +12,12 @@ export default function ProductCard({
   onInspect,
 }) {
   const [selectedIndex, setSelectedIndex] = useState(product.variants.length - 1);
-  const activeVariant = product.variants[selectedIndex] || product.variants[0];
+  const safeIndex = Math.min(selectedIndex, Math.max(0, product.variants.length - 1));
+  const activeVariant = product.variants[safeIndex] || product.variants[0];
   const activeImage = activeVariant.image || product.image;
   const isEditorialPhoto = /\.(jpe?g|webp)$/i.test(activeImage);
+  const isSoldOut = product.stockStatus === 'soldout';
+  const isPreOrder = product.stockStatus === 'preorder';
   const quantity = getCartQty(product.id, activeVariant.size);
 
   return (
@@ -48,9 +51,21 @@ export default function ProductCard({
             />
           </button>
 
-          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-white/95 border border-[var(--color-border-subtle)] text-[11px] font-semibold text-[var(--color-ink-700)]">
-            {product.gender}
-          </span>
+          <div className="absolute top-2 left-2 flex flex-col items-start gap-1">
+            <span className="px-2 py-0.5 rounded-md bg-white/95 border border-[var(--color-border-subtle)] text-[11px] font-semibold text-[var(--color-ink-700)]">
+              {product.gender}
+            </span>
+            {isSoldOut && (
+              <span className="px-2 py-0.5 rounded-md bg-[#9B1C1C] text-white text-[10px] font-bold">
+                Habis
+              </span>
+            )}
+            {isPreOrder && (
+              <span className="px-2 py-0.5 rounded-md bg-[#EBC254] text-[#1C1917] text-[10px] font-bold">
+                Pre-Order
+              </span>
+            )}
+          </div>
 
           <button
             type="button"
@@ -92,7 +107,7 @@ export default function ProductCard({
         {/* Compact Size Chips */}
         <div className="mt-2 sm:mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label={`Pilih ukuran ${product.name}`}>
           {product.variants.map((variant, idx) => {
-            const isSelected = idx === selectedIndex;
+            const isSelected = idx === safeIndex;
             return (
               <button
                 key={variant.size}
@@ -141,6 +156,14 @@ export default function ProductCard({
               <PlusIcon className="w-4 h-4" />
             </button>
           </div>
+        ) : isSoldOut ? (
+          <button
+            type="button"
+            disabled
+            className="w-full min-h-10 sm:min-h-11 px-2.5 sm:px-3 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-100)] text-xs sm:text-sm font-semibold text-[var(--color-ink-600)] inline-flex items-center justify-center"
+          >
+            Stok Habis
+          </button>
         ) : (
           <button
             type="button"
@@ -148,7 +171,7 @@ export default function ProductCard({
             className="w-full min-h-10 sm:min-h-11 px-2.5 sm:px-3 rounded-xl border border-[var(--color-border-subtle)] bg-white text-xs sm:text-sm font-semibold text-[var(--color-ink-950)] inline-flex items-center justify-center gap-1.5 hover:bg-[var(--color-accent-900)] hover:text-white hover:border-[var(--color-accent-900)] active:scale-[0.98] transition-colors"
           >
             <PlusIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span>Tambah</span>
+            <span>{isPreOrder ? 'Pre-Order' : 'Tambah'}</span>
           </button>
         )}
       </div>

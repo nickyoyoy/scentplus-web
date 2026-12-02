@@ -84,7 +84,11 @@ export default function App() {
     };
     syncData();
     window.addEventListener('scentplus:data-updated', syncData);
-    return () => window.removeEventListener('scentplus:data-updated', syncData);
+    window.addEventListener('storage', syncData);
+    return () => {
+      window.removeEventListener('scentplus:data-updated', syncData);
+      window.removeEventListener('storage', syncData);
+    };
   }, []);
 
   useEffect(() => {
