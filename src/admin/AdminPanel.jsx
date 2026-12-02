@@ -1042,6 +1042,7 @@ export default function AdminPanel() {
       {editingProduct !== null && (
         <ProductEditorModal
           product={editingProduct}
+          accessToken={session?.accessToken}
           onClose={() => setEditingProduct(null)}
           onSave={handleSaveProduct}
           saving={saving}

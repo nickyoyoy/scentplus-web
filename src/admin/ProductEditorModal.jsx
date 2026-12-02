@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { CATEGORIES } from '../data/catalog';
-import { AVAILABLE_BOTTLE_IMAGES } from '../lib/storeRepository';
+import { AVAILABLE_BOTTLE_IMAGES, uploadProductImage } from '../lib/storeRepository';
 import { CloseIcon, PlusIcon, TrashIcon } from '../components/Icons';
 
 function slugifyId(text) {
@@ -11,7 +11,7 @@ function slugifyId(text) {
     .replace(/^-+|-+$/g, '') || `produk-${Date.now()}`;
 }
 
-export default function ProductEditorModal({ product, onClose, onSave, saving }) {
+export default function ProductEditorModal({ product, accessToken, onClose, onSave, saving }) {
   const isNew = !product?.id;
 
   const [form, setForm] = useState({
@@ -41,6 +41,25 @@ export default function ProductEditorModal({ product, onClose, onSave, saving })
   });
 
   const [error, setError] = useState('');
+  const [uploadingTarget, setUploadingTarget] = useState(null);
+
+  const handleUploadFile = async (file, target) => {
+    if (!file) return;
+    setError('');
+    setUploadingTarget(target);
+    try {
+      const publicUrl = await uploadProductImage(file, accessToken);
+      if (target === 'main') {
+        setForm((p) => ({ ...p, image: publicUrl }));
+      } else {
+        updateVariant(target, 'image', publicUrl);
+      }
+    } catch (err) {
+      setError(err.message || 'Gagal mengunggah foto.');
+    } finally {
+      setUploadingTarget(null);
+    }
+  };
 
   useEffect(() => {
     const onKey = (e) => {
@@ -361,9 +380,25 @@ export default function ProductEditorModal({ product, onClose, onSave, saving })
               />
             </div>
             <div className="flex-1 w-full space-y-2">
-              <label className="block text-xs font-bold text-[var(--color-ink-900)]">
-                Foto Utama Botol (Hero &amp; Thumbnail)
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-xs font-bold text-[var(--color-ink-900)]">
+                  Foto Utama Botol (Hero &amp; Thumbnail)
+                </label>
+                <label className="inline-flex items-center gap-1.5 min-h-8 px-3 rounded-lg bg-[var(--color-ink-950)] text-white text-[11px] font-semibold hover:bg-[var(--color-accent-900)] cursor-pointer">
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="sr-only"
+                    disabled={uploadingTarget === 'main'}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      handleUploadFile(file, 'main');
+                    }}
+                  />
+                  <span>{uploadingTarget === 'main' ? 'Mengunggah...' : 'Upload Foto'}</span>
+                </label>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <select
                   value={AVAILABLE_BOTTLE_IMAGES.some((i) => i.url === form.image) ? form.image : ''}
@@ -446,13 +481,13 @@ export default function ProductEditorModal({ product, onClose, onSave, saving })
                     />
                   </div>
 
-                  <div className="sm:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  <div className="sm:col-span-6 grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center">
                     <select
                       value={AVAILABLE_BOTTLE_IMAGES.some((i) => i.url === variant.image) ? variant.image : ''}
                       onChange={(e) => {
                         if (e.target.value) updateVariant(idx, 'image', e.target.value);
                       }}
-                      className="h-10 px-2.5 rounded-lg border border-[var(--color-border-subtle)] bg-white text-xs text-[var(--color-ink-900)]"
+                      className="sm:col-span-5 h-10 px-2.5 rounded-lg border border-[var(--color-border-subtle)] bg-white text-xs text-[var(--color-ink-900)]"
                     >
                       <option value="">Preset foto...</option>
                       {AVAILABLE_BOTTLE_IMAGES.map((img) => (
@@ -466,8 +501,22 @@ export default function ProductEditorModal({ product, onClose, onSave, saving })
                       value={variant.image}
                       onChange={(e) => updateVariant(idx, 'image', e.target.value)}
                       placeholder="URL foto..."
-                      className="h-10 px-2.5 rounded-lg border border-[var(--color-border-subtle)] text-xs text-[var(--color-ink-700)]"
+                      className="sm:col-span-4 h-10 px-2.5 rounded-lg border border-[var(--color-border-subtle)] text-xs text-[var(--color-ink-700)]"
                     />
+                    <label className="sm:col-span-3 h-10 px-2.5 rounded-lg bg-[var(--color-surface-100)] hover:bg-[var(--color-ink-950)] hover:text-white text-[11px] font-bold text-[var(--color-ink-900)] flex items-center justify-center cursor-pointer transition-colors">
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="sr-only"
+                        disabled={uploadingTarget === idx}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          handleUploadFile(file, idx);
+                        }}
+                      />
+                      <span>{uploadingTarget === idx ? 'Upload...' : 'Upload'}</span>
+                    </label>
                   </div>
 
                   <div className="sm:col-span-1 flex justify-end">

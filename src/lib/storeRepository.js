@@ -485,3 +485,49 @@ export async function updateOrderStatus(orderId, status, orders, accessToken = n
   }
   return next;
 }
+
+export async function uploadProductImage(file, accessToken = null) {
+  if (!file) throw new Error('Pilih file foto terlebih dahulu.');
+  if (!file.type.startsWith('image/')) {
+    throw new Error('File harus berupa gambar (PNG, JPG, atau WebP).');
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error('Ukuran foto maksimal 5 MB.');
+  }
+
+  const sb = getSupabaseConfig();
+  if (!sb.enabled || !accessToken) {
+    throw new Error('Upload foto butuh mode Supabase Live (login admin).');
+  }
+
+  const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const baseName = file.name
+    .replace(/\.[^.]+$/, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40) || 'bottle';
+  const objectPath = `${Date.now()}-${baseName}.${ext || 'png'}`;
+
+  const res = await fetch(`${sb.url}/storage/v1/object/product-images/${objectPath}`, {
+    method: 'POST',
+    headers: {
+      apikey: sb.anonKey,
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': file.type,
+      'x-upsert': 'true',
+    },
+    body: file,
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(
+      errText.includes('Bucket not found')
+        ? 'Bucket "product-images" belum dibuat. Jalankan SQL Storage di supabase/schema.sql pada SQL Editor.'
+        : `Gagal upload foto: ${errText}`
+    );
+  }
+
+  return `${sb.url}/storage/v1/object/public/product-images/${objectPath}`;
+}
