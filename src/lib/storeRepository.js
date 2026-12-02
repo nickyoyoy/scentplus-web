@@ -636,3 +636,23 @@ export async function loadFavoriteStats(accessToken = null) {
   }
   return aggregateFavoriteRows(localEvents);
 }
+
+export async function clearFavoriteEvents(accessToken = null) {
+  try {
+    window.localStorage.removeItem(STORAGE_KEYS.favorites);
+  } catch {
+    // ignore
+  }
+
+  const sb = getSupabaseConfig();
+  if (sb.enabled && accessToken) {
+    const res = await fetch(`${sb.url}/rest/v1/favorite_events?id=not.is.null`, {
+      method: 'DELETE',
+      headers: getAuthHeaders(accessToken),
+    });
+    if (!res.ok) {
+      throw new Error(`Gagal mereset data favorit: ${await res.text()}`);
+    }
+  }
+  return { totalLikes: 0, totalAddClicks: 0, ranking: [] };
+}

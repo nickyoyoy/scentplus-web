@@ -17,6 +17,7 @@ import {
   loadOrders,
   updateOrderStatus,
   loadFavoriteStats,
+  clearFavoriteEvents,
 } from '../lib/storeRepository';
 import {
   SearchIcon,
@@ -108,11 +109,52 @@ export default function AdminPanel() {
     }
   };
 
-  useEffect(() => {
-    if (session) {
-      refreshAll(session.accessToken);
+  const refreshLiveAnalytics = async (token = session?.accessToken) => {
+    try {
+      const [orderRes, favRes] = await Promise.all([
+        loadOrders(token),
+        loadFavoriteStats(token),
+      ]);
+      setOrders(orderRes);
+      setFavoriteStats(favRes);
+    } catch {
+      // silent background refresh
     }
+  };
+
+  useEffect(() => {
+    if (!session) return;
+    refreshAll(session.accessToken);
+
+    const onTriggerRefresh = () => {
+      if (document.visibilityState === 'visible') {
+        refreshLiveAnalytics(session.accessToken);
+      }
+    };
+
+    const intervalId = window.setInterval(onTriggerRefresh, 10000);
+    window.addEventListener('focus', onTriggerRefresh);
+    window.addEventListener('storage', onTriggerRefresh);
+    document.addEventListener('visibilitychange', onTriggerRefresh);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', onTriggerRefresh);
+      window.removeEventListener('storage', onTriggerRefresh);
+      document.removeEventListener('visibilitychange', onTriggerRefresh);
+    };
   }, [session]);
+
+  const handleClearFavoriteStats = async () => {
+    if (!window.confirm('Reset semua data analitik parfum favorit kembali ke 0?')) return;
+    try {
+      const empty = await clearFavoriteEvents(session?.accessToken);
+      setFavoriteStats(empty);
+      showToast('Data analitik parfum favorit berhasil direset ke 0.');
+    } catch (err) {
+      showToast(err.message || 'Gagal mereset data favorit.');
+    }
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -496,18 +538,33 @@ export default function AdminPanel() {
                     <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink-950)]">
                       Varian Paling Banyak Difavoritkan
                     </h2>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E7F3EE] text-[#153E30] text-[11px] font-semibold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />
+                      Auto-Sync
+                    </span>
                   </div>
                   <p className="text-xs sm:text-sm text-[var(--color-ink-600)] mt-1">
-                    Peringkat otomatis berdasarkan jumlah pengunjung yang menyimpan parfum ke daftar favorit.
+                    Peringkat otomatis diperbarui setiap ada pengunjung yang menyimpan atau menghapus parfum dari favorit.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => refreshAll(session?.accessToken)}
-                  className="min-h-9 px-3.5 rounded-xl border border-[var(--color-border-subtle)] bg-white text-xs font-semibold text-[var(--color-ink-950)] hover:border-[var(--color-ink-950)] self-start sm:self-auto"
-                >
-                  Muat Ulang Data
-                </button>
+                <div className="flex items-center gap-2 self-start sm:self-auto">
+                  {favoriteStats.ranking.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleClearFavoriteStats}
+                      className="min-h-9 px-3 rounded-xl border border-[#F5C6C6] bg-[#FBEFEF] text-xs font-semibold text-[#9B1C1C] hover:bg-[#F8DCDC]"
+                    >
+                      Reset
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => refreshLiveAnalytics(session?.accessToken)}
+                    className="min-h-9 px-3.5 rounded-xl border border-[var(--color-border-subtle)] bg-white text-xs font-semibold text-[var(--color-ink-950)] hover:border-[var(--color-ink-950)]"
+                  >
+                    Muat Ulang
+                  </button>
+                </div>
               </div>
 
               {favoriteStats.ranking.length === 0 ? (
