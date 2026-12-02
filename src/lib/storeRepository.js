@@ -6,6 +6,7 @@ const STORAGE_KEYS = {
   settings: 'scentplus_admin_settings_v1',
   promos: 'scentplus_admin_promos_v1',
   orders: 'scentplus_admin_orders_v1',
+  favorites: 'scentplus_admin_favorites_v1',
   session: 'scentplus_admin_session_v1',
 };
 
@@ -530,4 +531,82 @@ export async function uploadProductImage(file, accessToken = null) {
   }
 
   return `${sb.url}/storage/v1/object/public/product-images/${objectPath}`;
+}
+
+export async function recordFavoriteEvent(product) {
+  if (!product?.id) return;
+  const event = {
+    id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    product_id: product.id,
+    product_name: product.name || product.id,
+    created_at: new Date().toISOString(),
+  };
+
+  const existing = readLocal(STORAGE_KEYS.favorites, []);
+  writeLocal(STORAGE_KEYS.favorites, [event, ...existing].slice(0, 1000));
+
+  const sb = getSupabaseConfig();
+  if (sb.enabled) {
+    try {
+      await fetch(`${sb.url}/rest/v1/favorite_events`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          product_id: event.product_id,
+          product_name: event.product_name,
+        }),
+      });
+    } catch {
+      // Never block storefront wishlist interaction if analytics logging fails
+    }
+  }
+}
+
+function aggregateFavoriteRows(rows = []) {
+  const counts = new Map();
+  for (const row of rows) {
+    if (!row?.product_id) continue;
+    const prev = counts.get(row.product_id);
+    if (prev) {
+      prev.count += 1;
+      if (row.product_name) prev.productName = row.product_name;
+    } else {
+      counts.set(row.product_id, {
+        productId: row.product_id,
+        productName: row.product_name || row.product_id,
+        count: 1,
+      });
+    }
+  }
+  const ranking = Array.from(counts.values()).sort((a, b) => b.count - a.count);
+  return {
+    totalLikes: rows.length,
+    ranking,
+  };
+}
+
+export async function loadFavoriteStats(accessToken = null) {
+  const localEvents = readLocal(STORAGE_KEYS.favorites, []);
+  const sb = getSupabaseConfig();
+  if (!sb.enabled || !accessToken) {
+    return aggregateFavoriteRows(localEvents);
+  }
+
+  try {
+    const res = await fetch(
+      `${sb.url}/rest/v1/favorite_events?select=product_id,product_name,created_at&order=created_at.desc&limit=5000`,
+      {
+        headers: getAuthHeaders(accessToken),
+      }
+    );
+    if (res.ok) {
+      const rows = await res.json();
+      if (Array.isArray(rows)) {
+        return aggregateFavoriteRows(rows);
+      }
+    }
+  } catch {
+    // fallback to local
+  }
+  return aggregateFavoriteRows(localEvents);
 }

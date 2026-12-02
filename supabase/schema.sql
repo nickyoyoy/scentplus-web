@@ -49,13 +49,21 @@ create table if not exists public.store_settings (
   updated_at timestamp with time zone default timezone('utc'::text, now())
 );
 
+-- 4. Tabel Analitik Parfum Favorit (Wishlist Tracking)
+create table if not exists public.favorite_events (
+  id uuid default gen_random_uuid() primary key,
+  product_id text not null,
+  product_name text not null,
+  created_at timestamp with time zone default timezone('utc'::text, now())
+);
+
 -- ==========================================
 -- GRANT HAK AKSES API (Data API Roles)
 -- ==========================================
 grant usage on schema public to anon, authenticated;
 grant select on public.products, public.store_settings to anon, authenticated;
-grant insert on public.orders to anon, authenticated;
-grant all on public.products, public.orders, public.store_settings to authenticated;
+grant insert on public.orders, public.favorite_events to anon, authenticated;
+grant all on public.products, public.orders, public.store_settings, public.favorite_events to authenticated;
 
 -- ==========================================
 -- ROW LEVEL SECURITY (RLS) - WAJIB AKTIF
@@ -63,6 +71,7 @@ grant all on public.products, public.orders, public.store_settings to authentica
 alter table public.products enable row level security;
 alter table public.orders enable row level security;
 alter table public.store_settings enable row level security;
+alter table public.favorite_events enable row level security;
 
 -- PRODUCTS: Publik hanya bisa baca produk aktif; Admin login bisa full CRUD
 drop policy if exists "Public read active products" on public.products;
@@ -100,6 +109,20 @@ create policy "Public read store settings"
 drop policy if exists "Admin manage store settings" on public.store_settings;
 create policy "Admin manage store settings"
   on public.store_settings for all
+  to authenticated
+  using (true)
+  with check (true);
+
+-- FAVORITE EVENTS: Publik hanya bisa mencatat klik favorit (INSERT); hanya Admin login yang bisa baca analitik
+drop policy if exists "Public insert favorite event" on public.favorite_events;
+create policy "Public insert favorite event"
+  on public.favorite_events for insert
+  to anon, authenticated
+  with check (true);
+
+drop policy if exists "Admin read favorite events" on public.favorite_events;
+create policy "Admin read favorite events"
+  on public.favorite_events for all
   to authenticated
   using (true)
   with check (true);

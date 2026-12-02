@@ -19,7 +19,9 @@ import Footer from './components/Footer';
 import { ArrowRightIcon, BagIcon } from './components/Icons';
 import { CATEGORIES, PRODUCTS } from './data/catalog';
 import { STORE_CONFIG, formatRupiah } from './config/store';
-import { DEFAULT_PROMOS, loadStoreData } from './lib/storeRepository';
+import { DEFAULT_PROMOS, loadStoreData, recordFavoriteEvent } from './lib/storeRepository';
+
+const WISHLIST_STORAGE_KEY = 'scentplus_user_wishlist_v1';
 
 const AdminPanel = lazy(() => import('./admin/AdminPanel'));
 
@@ -61,7 +63,15 @@ export default function App() {
   const [storeSettings, setStoreSettings] = useState(STORE_CONFIG);
 
   const [cart, setCart] = useState({});
-  const [wishlist, setWishlist] = useState([]);
+  const [wishlist, setWishlist] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem(WISHLIST_STORAGE_KEY);
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
   const [showAllCatalog, setShowAllCatalog] = useState(false);
@@ -148,20 +158,30 @@ export default function App() {
     });
   };
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist));
+    } catch {
+      // ignore storage errors
+    }
+  }, [wishlist]);
+
   const handleToggleWishlist = (productId) => {
-    setWishlist((prev) => {
-      const exists = prev.includes(productId);
-      const next = exists ? prev.filter((id) => id !== productId) : [...prev, productId];
-      const item = products.find((p) => p.id === productId);
-      if (item) {
-        showToast(
-          exists
-            ? `${item.name} dihapus dari favorit.`
-            : `${item.name} disimpan ke favorit.`
-        );
+    const exists = wishlist.includes(productId);
+    setWishlist((prev) =>
+      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
+    );
+    const item = products.find((p) => p.id === productId);
+    if (item) {
+      if (!exists) {
+        recordFavoriteEvent(item);
       }
-      return next;
-    });
+      showToast(
+        exists
+          ? `${item.name} dihapus dari favorit.`
+          : `${item.name} disimpan ke favorit.`
+      );
+    }
   };
 
   const handleSelectCategory = (categoryId) => {

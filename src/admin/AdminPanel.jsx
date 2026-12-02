@@ -16,6 +16,7 @@ import {
   seedProductsToSupabase,
   loadOrders,
   updateOrderStatus,
+  loadFavoriteStats,
 } from '../lib/storeRepository';
 import {
   SearchIcon,
@@ -24,6 +25,7 @@ import {
   WhatsAppIcon,
   CheckCircleIcon,
   ArrowRightIcon,
+  HeartIcon,
 } from '../components/Icons';
 import ProductEditorModal from './ProductEditorModal';
 
@@ -73,6 +75,7 @@ export default function AdminPanel() {
   const [settings, setSettings] = useState(null);
   const [promos, setPromos] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [favoriteStats, setFavoriteStats] = useState({ totalLikes: 0, ranking: [] });
 
   // Catalog filters & editor
   const [search, setSearch] = useState('');
@@ -89,15 +92,17 @@ export default function AdminPanel() {
   const refreshAll = async (token = session?.accessToken) => {
     setLoading(true);
     try {
-      const [storeRes, orderRes] = await Promise.all([
+      const [storeRes, orderRes, favRes] = await Promise.all([
         loadStoreData({ includeInactive: true, accessToken: token }),
         loadOrders(token),
+        loadFavoriteStats(token),
       ]);
       setDataMode(storeRes.mode);
       setProducts(storeRes.products);
       setSettings(storeRes.settings);
       setPromos(storeRes.promos);
       setOrders(orderRes);
+      setFavoriteStats(favRes);
     } finally {
       setLoading(false);
     }
@@ -442,7 +447,7 @@ export default function AdminPanel() {
         {/* TAB 1: RINGKASAN */}
         {activeTab === 'overview' && (
           <div className="space-y-6">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
               <div className="rounded-2xl bg-white border border-[var(--color-border-subtle)] p-4 sm:p-5">
                 <p className="text-xs font-semibold text-[var(--color-ink-600)]">Produk Aktif</p>
                 <p className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-extrabold text-[var(--color-ink-950)] mt-1">
@@ -456,17 +461,117 @@ export default function AdminPanel() {
                 </p>
               </div>
               <div className="rounded-2xl bg-white border border-[var(--color-border-subtle)] p-4 sm:p-5">
+                <p className="text-xs font-semibold text-[var(--color-ink-600)]">Total Klik Favorit</p>
+                <p className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-extrabold text-[#B9382C] mt-1 tabular-nums">
+                  {favoriteStats.totalLikes}
+                </p>
+              </div>
+              <div className="rounded-2xl bg-white border border-[var(--color-border-subtle)] p-4 sm:p-5">
                 <p className="text-xs font-semibold text-[var(--color-ink-600)]">Lead Checkout WA</p>
                 <p className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-extrabold text-[var(--color-accent-900)] mt-1">
                   {stats.totalOrders}
                 </p>
               </div>
-              <div className="rounded-2xl bg-white border border-[var(--color-border-subtle)] p-4 sm:p-5">
+              <div className="rounded-2xl bg-white border border-[var(--color-border-subtle)] p-4 sm:p-5 col-span-2 sm:col-span-1">
                 <p className="text-xs font-semibold text-[var(--color-ink-600)]">Estimasi Nilai Lead</p>
                 <p className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-extrabold text-[var(--color-ink-950)] mt-1 tabular-nums">
                   {formatRupiah(stats.leadRevenue)}
                 </p>
               </div>
+            </div>
+
+            {/* LEADERBOARD VARIAN PALING BANYAK DIFAVORITKAN */}
+            <div className="rounded-2xl bg-white border border-[var(--color-border-subtle)] p-5 sm:p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div>
+                  <div className="inline-flex items-center gap-2">
+                    <span className="w-7 h-7 rounded-full bg-[#FBEFEF] text-[#B9382C] flex items-center justify-center">
+                      <HeartIcon filled className="w-4 h-4" />
+                    </span>
+                    <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink-950)]">
+                      Varian Paling Banyak Difavoritkan
+                    </h2>
+                  </div>
+                  <p className="text-xs sm:text-sm text-[var(--color-ink-600)] mt-1">
+                    Peringkat otomatis berdasarkan jumlah pengunjung yang menyimpan parfum ke daftar favorit.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => refreshAll(session?.accessToken)}
+                  className="min-h-9 px-3.5 rounded-xl border border-[var(--color-border-subtle)] bg-white text-xs font-semibold text-[var(--color-ink-950)] hover:border-[var(--color-ink-950)] self-start sm:self-auto"
+                >
+                  Muat Ulang Data
+                </button>
+              </div>
+
+              {favoriteStats.ranking.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-[var(--color-border-subtle)] bg-[var(--color-surface-50)] py-8 px-4 text-center">
+                  <p className="text-sm font-semibold text-[var(--color-ink-900)]">
+                    Belum ada data parfum favorit
+                  </p>
+                  <p className="text-xs text-[var(--color-ink-600)] mt-1 max-w-md mx-auto">
+                    Data peringkat akan muncul otomatis begitu pengunjung menekan tombol hati (Favorit) pada kartu produk di storefront.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {favoriteStats.ranking.slice(0, 10).map((entry, idx) => {
+                    const matchedProduct = products.find((p) => p.id === entry.productId);
+                    const topCount = favoriteStats.ranking[0]?.count || 1;
+                    const pct = Math.max(8, Math.round((entry.count / topCount) * 100));
+                    return (
+                      <div
+                        key={entry.productId}
+                        className="flex items-center gap-3 sm:gap-4 p-3 rounded-xl bg-[var(--color-surface-50)] border border-[var(--color-border-subtle)]"
+                      >
+                        <span
+                          className={`w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums ${
+                            idx === 0
+                              ? 'bg-[var(--color-ink-950)] text-white'
+                              : 'bg-white border border-[var(--color-border-subtle)] text-[var(--color-ink-700)]'
+                          }`}
+                        >
+                          #{idx + 1}
+                        </span>
+
+                        {matchedProduct?.image && (
+                          <div className="w-10 h-10 rounded-lg bg-white border border-[var(--color-border-subtle)] flex items-center justify-center p-1 shrink-0 overflow-hidden">
+                            <img
+                              src={matchedProduct.image}
+                              alt={entry.productName}
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                        )}
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-sm font-bold text-[var(--color-ink-950)] truncate">
+                              {matchedProduct?.name || entry.productName}
+                            </p>
+                            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#B9382C] shrink-0 tabular-nums">
+                              <HeartIcon filled className="w-3.5 h-3.5" />
+                              {entry.count}
+                            </span>
+                          </div>
+                          {matchedProduct?.scentFamily && (
+                            <p className="text-[11px] text-[var(--color-ink-600)] truncate">
+                              {matchedProduct.scentFamily}
+                            </p>
+                          )}
+                          <div className="mt-1.5 h-1.5 w-full rounded-full bg-white overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-[var(--color-accent-900)] transition-all duration-300"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             <div className="rounded-2xl bg-white border border-[var(--color-border-subtle)] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
