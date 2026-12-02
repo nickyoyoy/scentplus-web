@@ -197,7 +197,7 @@ export default function HeroSection({
         >
           {/* Top Status Row */}
           <div className="relative z-30 flex items-center justify-between px-5 sm:px-7 lg:px-9 pt-5 sm:pt-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 backdrop-blur-xs border border-white/95 text-xs font-bold text-[var(--color-ink-950)] shadow-2xs">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-white text-xs font-bold text-[var(--color-ink-950)] shadow-2xs">
               <span
                 className="w-2 h-2 rounded-full bg-[var(--color-accent-900)]"
                 aria-hidden="true"
@@ -397,7 +397,7 @@ export default function HeroSection({
                 className="flex flex-col lg:flex-row lg:items-end justify-between gap-4"
               >
                 {/* Left Copy Card */}
-                <div className="animate-hero-copy max-w-lg bg-white/94 backdrop-blur-xs rounded-2xl p-4 sm:p-5 border border-white shadow-[0_12px_28px_rgba(17,19,21,0.1)]">
+                <div className="animate-hero-copy max-w-lg bg-white/95 rounded-2xl p-4 sm:p-5 border border-white shadow-[0_12px_28px_rgba(17,19,21,0.1)]">
                   <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--color-accent-900)]">
                     {selectedItem.eyebrow}
                   </p>
@@ -512,7 +512,7 @@ export default function HeroSection({
               </div>
             ) : (
               /* Clean Overview Bar before a bottle is clicked */
-              <div className="animate-hero-copy bg-white/88 backdrop-blur-xs rounded-2xl px-4 py-3.5 sm:px-6 sm:py-4 border border-white shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="animate-hero-copy bg-white/95 rounded-2xl px-4 py-3.5 sm:px-6 sm:py-4 border border-white shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h1 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-[var(--color-ink-950)] leading-snug">
                     Extrait de Parfum Tahan Lama untuk Setiap Momen

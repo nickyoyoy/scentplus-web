@@ -141,10 +141,12 @@ function readLocal(key, fallback) {
   }
 }
 
-function writeLocal(key, value) {
+function writeLocal(key, value, notify = true) {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
-    window.dispatchEvent(new Event('scentplus:data-updated'));
+    if (notify) {
+      window.dispatchEvent(new Event('scentplus:data-updated'));
+    }
   } catch {
     // ignore quota errors
   }
@@ -192,7 +194,7 @@ export async function adminSignIn({ email, password, passcode }) {
       accessToken: data.access_token,
       loggedInAt: new Date().toISOString(),
     };
-    writeLocal(STORAGE_KEYS.session, session);
+    writeLocal(STORAGE_KEYS.session, session, false);
     return session;
   }
 
@@ -430,7 +432,7 @@ export async function recordCheckoutLead({
   };
 
   const existing = readLocal(STORAGE_KEYS.orders, []);
-  writeLocal(STORAGE_KEYS.orders, [lead, ...existing].slice(0, 200));
+  writeLocal(STORAGE_KEYS.orders, [lead, ...existing].slice(0, 200), false);
 
   const sb = getSupabaseConfig();
   if (sb.enabled) {
@@ -545,7 +547,7 @@ export async function recordFavoriteEvent(product, action = 'add') {
   };
 
   const existing = readLocal(STORAGE_KEYS.favorites, []);
-  writeLocal(STORAGE_KEYS.favorites, [event, ...existing].slice(0, 1000));
+  writeLocal(STORAGE_KEYS.favorites, [event, ...existing].slice(0, 1000), false);
 
   const sb = getSupabaseConfig();
   if (sb.enabled) {

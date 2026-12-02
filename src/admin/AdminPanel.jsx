@@ -415,7 +415,7 @@ export default function AdminPanel() {
   return (
     <div className="min-h-dvh bg-[var(--color-surface-50)] text-[var(--color-ink-950)] pb-12">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-[var(--color-border-subtle)]">
+      <header className="sticky top-0 z-30 bg-white border-b border-[var(--color-border-subtle)]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <a href="/" className="inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold tracking-tight text-[var(--color-ink-950)] shrink-0">

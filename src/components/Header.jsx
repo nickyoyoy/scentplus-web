@@ -38,7 +38,7 @@ export default function Header({
   )}`;
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[var(--color-border-subtle)]">
+    <header className="sticky top-0 z-40 bg-white border-b border-[var(--color-border-subtle)]">
       <a
         href="#konten-utama"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-[var(--color-ink-950)] focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-semibold"

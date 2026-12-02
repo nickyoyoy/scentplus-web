@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, Suspense, lazy } from 'react';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
 import CategorySection from './components/CategorySection';
@@ -120,24 +120,27 @@ export default function App() {
     setIsAdminRoute(false);
   };
 
-  const showToast = (message) => {
+  const showToast = useCallback((message) => {
     setToast(message);
     window.clearTimeout(window.__scentplusToastTimer);
     window.__scentplusToastTimer = window.setTimeout(() => setToast(''), 2800);
-  };
+  }, []);
 
-  const getCartQty = (productId, size) => cart[`${productId}__${size}`] || 0;
+  const getCartQty = useCallback((productId, size) => cart[`${productId}__${size}`] || 0, [cart]);
 
-  const handleAddToCart = (product, variant) => {
-    const key = `${product.id}__${variant.size}`;
-    setCart((prev) => ({
-      ...prev,
-      [key]: (prev[key] || 0) + 1,
-    }));
-    showToast(`${product.name} (${variant.size}) masuk ke keranjang.`);
-  };
+  const handleAddToCart = useCallback(
+    (product, variant) => {
+      const key = `${product.id}__${variant.size}`;
+      setCart((prev) => ({
+        ...prev,
+        [key]: (prev[key] || 0) + 1,
+      }));
+      showToast(`${product.name} (${variant.size}) masuk ke keranjang.`);
+    },
+    [showToast]
+  );
 
-  const handleDecreaseCart = (productId, size) => {
+  const handleDecreaseCart = useCallback((productId, size) => {
     const key = `${productId}__${size}`;
     setCart((prev) => {
       const current = prev[key] || 0;
@@ -148,15 +151,15 @@ export default function App() {
       }
       return { ...prev, [key]: current - 1 };
     });
-  };
+  }, []);
 
-  const handleRemoveCartItem = (key) => {
+  const handleRemoveCartItem = useCallback((key) => {
     setCart((prev) => {
       const next = { ...prev };
       delete next[key];
       return next;
     });
-  };
+  }, []);
 
   useEffect(() => {
     try {
@@ -166,21 +169,31 @@ export default function App() {
     }
   }, [wishlist]);
 
-  const handleToggleWishlist = (productId) => {
-    const exists = wishlist.includes(productId);
-    setWishlist((prev) =>
-      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
-    );
-    const item = products.find((p) => p.id === productId);
-    if (item) {
-      recordFavoriteEvent(item, exists ? 'remove' : 'add');
-      showToast(
-        exists
-          ? `${item.name} dihapus dari favorit.`
-          : `${item.name} disimpan ke favorit.`
+  const handleInspectProduct = useCallback((product, variant) => {
+    setInspected({
+      product,
+      variant: variant || product.variants[product.variants.length - 1],
+    });
+  }, []);
+
+  const handleToggleWishlist = useCallback(
+    (productId) => {
+      const exists = wishlist.includes(productId);
+      setWishlist((prev) =>
+        prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
       );
-    }
-  };
+      const item = products.find((p) => p.id === productId);
+      if (item) {
+        recordFavoriteEvent(item, exists ? 'remove' : 'add');
+        showToast(
+          exists
+            ? `${item.name} dihapus dari favorit.`
+            : `${item.name} disimpan ke favorit.`
+        );
+      }
+    },
+    [products, wishlist, showToast]
+  );
 
   const handleSelectCategory = (categoryId) => {
     setActiveCategory((prev) => (prev === categoryId ? 'all' : categoryId));
@@ -313,12 +326,7 @@ export default function App() {
           getCartQty={getCartQty}
           onAddFeatured={handleAddToCart}
           onDecreaseFeatured={handleDecreaseCart}
-          onInspectProduct={(product, variant) =>
-            setInspected({
-              product,
-              variant: variant || product.variants[product.variants.length - 1],
-            })
-          }
+          onInspectProduct={handleInspectProduct}
         />
 
         {/* 2. Animated Motion Categories Row */}
@@ -389,7 +397,7 @@ export default function App() {
                     onAdd={handleAddToCart}
                     onDecrease={handleDecreaseCart}
                     onToggleWishlist={handleToggleWishlist}
-                    onInspect={(p, v) => setInspected({ product: p, variant: v })}
+                    onInspect={handleInspectProduct}
                   />
                 ))}
               </div>
@@ -417,7 +425,7 @@ export default function App() {
         <ScentFinder
           products={products}
           onAdd={handleAddToCart}
-          onInspect={(p, v) => setInspected({ product: p, variant: v })}
+          onInspect={handleInspectProduct}
         />
 
         {/* 7. Compact Marketplace & WACommerce Banner */}

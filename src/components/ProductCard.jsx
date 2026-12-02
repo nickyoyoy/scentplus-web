@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, memo } from 'react';
 import { HeartIcon, PlusIcon, MinusIcon } from './Icons';
 import { formatRupiah } from '../config/store';
 
-export default function ProductCard({
+function ProductCard({
   product,
   getCartQty,
   isWishlisted,
@@ -43,6 +43,7 @@ export default function ProductCard({
               src={activeImage}
               alt={`${product.name} ${activeVariant.size}`}
               loading="lazy"
+              decoding="async"
               className={
                 isEditorialPhoto
                   ? 'w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.04]'
@@ -178,3 +179,5 @@ export default function ProductCard({
     </article>
   );
 }
+
+export default memo(ProductCard);

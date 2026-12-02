@@ -151,7 +151,7 @@ export default function ProductEditorModal({ product, accessToken, onClose, onSa
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/50 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/50"
       role="dialog"
       aria-modal="true"
       aria-labelledby="judul-editor-produk"
