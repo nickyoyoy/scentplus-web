@@ -3,7 +3,20 @@ import { ArrowRightIcon, PlusIcon, MinusIcon, CloseIcon } from './Icons';
 import { formatRupiah } from '../config/store';
 
 const HERO_CONSTELLATION = [
-  // Upper staggered arc (5 bottles)
+  // Upper staggered arc (6 bottles)
+  {
+    id: 'mr-crush-special-edition',
+    shortLabel: 'Mr. Crush',
+    watermark: 'MR CRUSH',
+    eyebrow: 'Special Edition · Fresh Aromatic',
+    headline: 'Klasik, Bersih & Mudah Disukai Setiap Hari',
+    subcopy:
+      'Mr. Crush Special Edition dengan aroma maskulin yang segar dan hangat untuk menemani aktivitas harian Anda.',
+    canvasClass: 'from-[#F4EFE2] via-[#FAF6EE] to-[#F1ECE2]',
+    haloColor: 'rgba(227, 212, 179, 0.68)',
+    pos: { left: '9%', top: '11%', rotate: -6, scale: 0.9, depth: 0.9 },
+    delay: '0.2s',
+  },
   {
     id: 'bc-love',
     shortLabel: 'LOVE BC',
@@ -14,8 +27,8 @@ const HERO_CONSTELLATION = [
       'Sentuhan pear, mawar, dan white musk dalam seri BC 50ml yang lembut namun berkelas untuk kencan dan acara formal.',
     canvasClass: 'from-[#F5E7EC] via-[#FAF1F4] to-[#F4EFE9]',
     haloColor: 'rgba(231, 199, 211, 0.65)',
-    pos: { left: '10%', top: '10%', rotate: -6, scale: 0.9, depth: 0.9 },
-    delay: '0.3s',
+    pos: { left: '25%', top: '7%', rotate: 4, scale: 0.92, depth: 0.95 },
+    delay: '0.5s',
   },
   {
     id: '925-signature',
@@ -27,8 +40,8 @@ const HERO_CONSTELLATION = [
       'Botol kaca kristal Signature dengan aroma bergamot Italia, white tea, dan cedarwood yang rapi dan percaya diri.',
     canvasClass: 'from-[#EAF0F4] via-[#F4F7FA] to-[#F1EFEA]',
     haloColor: 'rgba(195, 214, 230, 0.7)',
-    pos: { left: '28%', top: '5%', rotate: 4, scale: 1.0, depth: 1.05 },
-    delay: '0.7s',
+    pos: { left: '41%', top: '5%', rotate: -3, scale: 0.98, depth: 1.05 },
+    delay: '0.8s',
   },
   {
     id: 'staycation',
@@ -40,8 +53,8 @@ const HERO_CONSTELLATION = [
       'Bergamot, praline, dan vanilla bean yang lembut namun meninggalkan jejak manis memikat hingga 12 jam.',
     canvasClass: 'from-[#E2EFE9] via-[#EFF6F2] to-[#F6F1E8]',
     haloColor: 'rgba(187, 222, 207, 0.65)',
-    pos: { left: '46%', top: '10%', rotate: -4, scale: 0.98, depth: 1.0 },
-    delay: '1.0s',
+    pos: { left: '58%', top: '6%', rotate: 4, scale: 0.98, depth: 1.05 },
+    delay: '1.1s',
   },
   {
     id: 'bc-505',
@@ -53,7 +66,7 @@ const HERO_CONSTELLATION = [
       'Perpaduan grapefruit, cinnamon, dan amberwood berdaya tahan tinggi yang memancarkan aura tenang dan dewasa.',
     canvasClass: 'from-[#F2ECE0] via-[#F8F4EC] to-[#EFECE5]',
     haloColor: 'rgba(224, 208, 179, 0.65)',
-    pos: { left: '66%', top: '6%', rotate: 5, scale: 0.92, depth: 0.95 },
+    pos: { left: '75%', top: '8%', rotate: -4, scale: 0.92, depth: 0.95 },
     delay: '1.5s',
   },
   {
@@ -66,11 +79,11 @@ const HERO_CONSTELLATION = [
       'Lemon, sea salt, dan cedar kering yang rapi dan menenangkan untuk aktivitas harian maupun travelling.',
     canvasClass: 'from-[#E0ECF2] via-[#EFF5F8] to-[#F3F2EC]',
     haloColor: 'rgba(184, 212, 228, 0.65)',
-    pos: { left: '86%', top: '11%', rotate: -5, scale: 0.9, depth: 0.9 },
-    delay: '2.0s',
+    pos: { left: '91%', top: '12%', rotate: 5, scale: 0.9, depth: 0.9 },
+    delay: '1.9s',
   },
 
-  // Lower staggered foreground wave (5 bottles)
+  // Lower staggered foreground wave (6 bottles)
   {
     id: 'bc-925',
     shortLabel: '925 BC',
@@ -81,8 +94,8 @@ const HERO_CONSTELLATION = [
       '925 BC Edition memadukan bergamot, tea leaf, dan cedarwood untuk performa bersih yang tahan hingga 10 jam.',
     canvasClass: 'from-[#D9EBE4] via-[#EBF4F0] to-[#F4F1E8]',
     haloColor: 'rgba(176, 214, 199, 0.68)',
-    pos: { left: '14%', top: '50%', rotate: 5, scale: 1.0, depth: 1.25 },
-    delay: '0.5s',
+    pos: { left: '11%', top: '51%', rotate: 5, scale: 0.98, depth: 1.2 },
+    delay: '0.4s',
   },
   {
     id: 'dominant',
@@ -94,8 +107,8 @@ const HERO_CONSTELLATION = [
       'Saffron, smoky leather, dan dark oud dirancang untuk aura percaya diri dengan proyeksi kuat hingga 12 jam.',
     canvasClass: 'from-[#E2E5E9] via-[#EFEFEF] to-[#F3EFE8]',
     haloColor: 'rgba(199, 204, 212, 0.7)',
-    pos: { left: '32%', top: '46%', rotate: -4, scale: 1.04, depth: 1.3 },
-    delay: '1.1s',
+    pos: { left: '26%', top: '46%', rotate: -4, scale: 1.02, depth: 1.28 },
+    delay: '0.9s',
   },
   {
     id: 'dominant-wild',
@@ -107,8 +120,21 @@ const HERO_CONSTELLATION = [
       'Edisi terbaru Dominant dengan black pepper, smoky woods, dan dark amber untuk proyeksi kuat hingga 12 jam.',
     canvasClass: 'from-[#EFE2D5] via-[#F7EFE6] to-[#ECEAE6]',
     haloColor: 'rgba(227, 185, 142, 0.72)',
-    pos: { left: '50%', top: '41%', rotate: 2, scale: 1.12, depth: 1.45 },
+    pos: { left: '42%', top: '41%', rotate: 2, scale: 1.1, depth: 1.42 },
     delay: '0s',
+  },
+  {
+    id: 'elite',
+    shortLabel: 'Elite',
+    watermark: 'ELITE PROPLAYER',
+    eyebrow: 'Extrait de Parfum · Bold Aromatic',
+    headline: 'Aura Bold, Classy & Penuh Karisma',
+    subcopy:
+      'Elite Proplayer Extrait de Parfum dirancang dengan karakter spicy amber yang kuat dan tahan lama sepanjang acara.',
+    canvasClass: 'from-[#F5E6D3] via-[#FAF0E4] to-[#F2ECE4]',
+    haloColor: 'rgba(235, 182, 120, 0.72)',
+    pos: { left: '58%', top: '42%', rotate: -2, scale: 1.08, depth: 1.38 },
+    delay: '0.6s',
   },
   {
     id: 'side-effect',
@@ -120,8 +146,8 @@ const HERO_CONSTELLATION = [
       'Botol baru Side Effect Wild dengan perpaduan kayu manis, rum accord, dan Madagascar vanilla yang memikat di momen malam.',
     canvasClass: 'from-[#D9EFE2] via-[#ECF6F0] to-[#F2F1EA]',
     haloColor: 'rgba(167, 217, 186, 0.68)',
-    pos: { left: '68%', top: '46%', rotate: -3, scale: 1.04, depth: 1.3 },
-    delay: '0.8s',
+    pos: { left: '74%', top: '47%', rotate: 3, scale: 1.02, depth: 1.28 },
+    delay: '1.2s',
   },
   {
     id: 'bc-wg',
@@ -133,8 +159,8 @@ const HERO_CONSTELLATION = [
       'Saffron, praline, dan ambergris dalam seri BC 50ml dengan ketahanan ekstra untuk penampilan berkelas.',
     canvasClass: 'from-[#EFE8DF] via-[#F7F3EC] to-[#EFECE7]',
     haloColor: 'rgba(218, 201, 176, 0.65)',
-    pos: { left: '86%', top: '50%', rotate: 5, scale: 0.98, depth: 1.2 },
-    delay: '1.6s',
+    pos: { left: '90%', top: '51%', rotate: -5, scale: 0.96, depth: 1.18 },
+    delay: '1.7s',
   },
 ];
 
