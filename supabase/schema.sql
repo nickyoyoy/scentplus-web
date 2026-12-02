@@ -49,13 +49,17 @@ create table if not exists public.store_settings (
   updated_at timestamp with time zone default timezone('utc'::text, now())
 );
 
--- 4. Tabel Analitik Parfum Favorit (Wishlist Tracking)
+-- 4. Tabel Analitik Parfum Favorit (Wishlist Tracking: add / remove)
 create table if not exists public.favorite_events (
   id uuid default gen_random_uuid() primary key,
   product_id text not null,
   product_name text not null,
+  action text not null default 'add', -- 'add' | 'remove'
   created_at timestamp with time zone default timezone('utc'::text, now())
 );
+
+alter table public.favorite_events
+  add column if not exists action text not null default 'add';
 
 -- ==========================================
 -- GRANT HAK AKSES API (Data API Roles)

@@ -75,7 +75,7 @@ export default function AdminPanel() {
   const [settings, setSettings] = useState(null);
   const [promos, setPromos] = useState([]);
   const [orders, setOrders] = useState([]);
-  const [favoriteStats, setFavoriteStats] = useState({ totalLikes: 0, ranking: [] });
+  const [favoriteStats, setFavoriteStats] = useState({ totalLikes: 0, totalAddClicks: 0, ranking: [] });
 
   // Catalog filters & editor
   const [search, setSearch] = useState('');
@@ -461,10 +461,15 @@ export default function AdminPanel() {
                 </p>
               </div>
               <div className="rounded-2xl bg-white border border-[var(--color-border-subtle)] p-4 sm:p-5">
-                <p className="text-xs font-semibold text-[var(--color-ink-600)]">Total Klik Favorit</p>
+                <p className="text-xs font-semibold text-[var(--color-ink-600)]">Favorit Aktif</p>
                 <p className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-extrabold text-[#B9382C] mt-1 tabular-nums">
                   {favoriteStats.totalLikes}
                 </p>
+                {favoriteStats.totalAddClicks > favoriteStats.totalLikes && (
+                  <p className="text-[11px] text-[var(--color-ink-600)] mt-0.5 tabular-nums">
+                    {favoriteStats.totalAddClicks} total klik like
+                  </p>
+                )}
               </div>
               <div className="rounded-2xl bg-white border border-[var(--color-border-subtle)] p-4 sm:p-5">
                 <p className="text-xs font-semibold text-[var(--color-ink-600)]">Lead Checkout WA</p>

@@ -533,12 +533,14 @@ export async function uploadProductImage(file, accessToken = null) {
   return `${sb.url}/storage/v1/object/public/product-images/${objectPath}`;
 }
 
-export async function recordFavoriteEvent(product) {
+export async function recordFavoriteEvent(product, action = 'add') {
   if (!product?.id) return;
+  const normalizedAction = action === 'remove' ? 'remove' : 'add';
   const event = {
     id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     product_id: product.id,
     product_name: product.name || product.id,
+    action: normalizedAction,
     created_at: new Date().toISOString(),
   };
 
@@ -554,6 +556,7 @@ export async function recordFavoriteEvent(product) {
         body: JSON.stringify({
           product_id: event.product_id,
           product_name: event.product_name,
+          action: event.action,
         }),
       });
     } catch {
@@ -563,24 +566,47 @@ export async function recordFavoriteEvent(product) {
 }
 
 function aggregateFavoriteRows(rows = []) {
-  const counts = new Map();
+  const map = new Map();
+  let totalAddClicks = 0;
+
   for (const row of rows) {
     if (!row?.product_id) continue;
-    const prev = counts.get(row.product_id);
+    const isRemove = row.action === 'remove';
+    if (!isRemove) totalAddClicks += 1;
+
+    const prev = map.get(row.product_id);
     if (prev) {
-      prev.count += 1;
+      if (isRemove) {
+        prev.removeCount += 1;
+      } else {
+        prev.addCount += 1;
+      }
       if (row.product_name) prev.productName = row.product_name;
     } else {
-      counts.set(row.product_id, {
+      map.set(row.product_id, {
         productId: row.product_id,
         productName: row.product_name || row.product_id,
-        count: 1,
+        addCount: isRemove ? 0 : 1,
+        removeCount: isRemove ? 1 : 0,
       });
     }
   }
-  const ranking = Array.from(counts.values()).sort((a, b) => b.count - a.count);
+
+  const ranking = Array.from(map.values())
+    .map((item) => ({
+      productId: item.productId,
+      productName: item.productName,
+      count: Math.max(0, item.addCount - item.removeCount),
+      addCount: item.addCount,
+    }))
+    .filter((item) => item.count > 0)
+    .sort((a, b) => b.count - a.count || b.addCount - a.addCount);
+
+  const totalLikes = ranking.reduce((sum, item) => sum + item.count, 0);
+
   return {
-    totalLikes: rows.length,
+    totalLikes,
+    totalAddClicks,
     ranking,
   };
 }
@@ -594,7 +620,7 @@ export async function loadFavoriteStats(accessToken = null) {
 
   try {
     const res = await fetch(
-      `${sb.url}/rest/v1/favorite_events?select=product_id,product_name,created_at&order=created_at.desc&limit=5000`,
+      `${sb.url}/rest/v1/favorite_events?select=product_id,product_name,action,created_at&order=created_at.desc&limit=5000`,
       {
         headers: getAuthHeaders(accessToken),
       }

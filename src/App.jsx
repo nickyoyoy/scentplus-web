@@ -173,9 +173,7 @@ export default function App() {
     );
     const item = products.find((p) => p.id === productId);
     if (item) {
-      if (!exists) {
-        recordFavoriteEvent(item);
-      }
+      recordFavoriteEvent(item, exists ? 'remove' : 'add');
       showToast(
         exists
           ? `${item.name} dihapus dari favorit.`
