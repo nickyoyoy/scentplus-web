@@ -173,6 +173,85 @@ function getAuthHeaders(token) {
   };
 }
 
+let refreshPromise = null;
+
+async function refreshAdminSession() {
+  if (refreshPromise) return refreshPromise;
+  refreshPromise = (async () => {
+    const sb = getSupabaseConfig();
+    const saved = getSavedSession();
+    if (!sb.enabled || !saved?.refreshToken) {
+      return null;
+    }
+    try {
+      const res = await fetch(`${sb.url}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: {
+          apikey: sb.anonKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ refresh_token: saved.refreshToken }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.access_token) {
+        return null;
+      }
+      const nextSession = {
+        mode: 'supabase',
+        email: data.user?.email || saved.email,
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token || saved.refreshToken,
+        expiresAt: Date.now() + (Number(data.expires_in) || 3600) * 1000,
+        loggedInAt: saved.loggedInAt || new Date().toISOString(),
+      };
+      writeLocal(STORAGE_KEYS.session, nextSession, false);
+      window.dispatchEvent(new CustomEvent('scentplus:session-updated', { detail: nextSession }));
+      return nextSession;
+    } catch {
+      return null;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+  return refreshPromise;
+}
+
+function handleExpiredSession() {
+  clearAdminSession();
+  window.dispatchEvent(new Event('scentplus:session-expired'));
+}
+
+async function adminFetch(url, options = {}, accessToken = null) {
+  let token = accessToken || getSavedSession()?.accessToken;
+  const saved = getSavedSession();
+  if (saved?.refreshToken && saved?.expiresAt && Date.now() > saved.expiresAt - 120000) {
+    const refreshed = await refreshAdminSession();
+    if (refreshed?.accessToken) {
+      token = refreshed.accessToken;
+    }
+  }
+
+  const buildOpts = (tok) => ({
+    ...options,
+    headers: {
+      ...getAuthHeaders(tok),
+      ...(options.headers || {}),
+    },
+  });
+
+  let res = await fetch(url, buildOpts(token));
+  if (res.status === 401 && token) {
+    const refreshed = await refreshAdminSession();
+    if (refreshed?.accessToken) {
+      res = await fetch(url, buildOpts(refreshed.accessToken));
+    } else {
+      handleExpiredSession();
+      throw new Error('Sesi login admin sudah habis. Silakan login ulang.');
+    }
+  }
+  return res;
+}
+
 export async function adminSignIn({ email, password, passcode }) {
   const sb = getSupabaseConfig();
   if (sb.enabled) {
@@ -192,6 +271,8 @@ export async function adminSignIn({ email, password, passcode }) {
       mode: 'supabase',
       email: data.user?.email || email,
       accessToken: data.access_token,
+      refreshToken: data.refresh_token || null,
+      expiresAt: Date.now() + (Number(data.expires_in) || 3600) * 1000,
       loggedInAt: new Date().toISOString(),
     };
     writeLocal(STORAGE_KEYS.session, session, false);
@@ -289,14 +370,17 @@ export async function saveProduct(product, allProducts, accessToken = null) {
 
   const sb = getSupabaseConfig();
   if (sb.enabled && accessToken) {
-    const res = await fetch(`${sb.url}/rest/v1/products`, {
-      method: 'POST',
-      headers: {
-        ...getAuthHeaders(accessToken),
-        Prefer: 'resolution=merge-duplicates,return=representation',
+    const res = await adminFetch(
+      `${sb.url}/rest/v1/products`,
+      {
+        method: 'POST',
+        headers: {
+          Prefer: 'resolution=merge-duplicates,return=representation',
+        },
+        body: JSON.stringify(toDbProductRow(normalized, normalized.sortOrder)),
       },
-      body: JSON.stringify(toDbProductRow(normalized, normalized.sortOrder)),
-    });
+      accessToken
+    );
     if (!res.ok) {
       const errText = await res.text();
       throw new Error(`Gagal menyimpan ke Supabase: ${errText}`);
@@ -311,10 +395,11 @@ export async function deleteProduct(productId, allProducts, accessToken = null) 
 
   const sb = getSupabaseConfig();
   if (sb.enabled && accessToken) {
-    const res = await fetch(`${sb.url}/rest/v1/products?id=eq.${encodeURIComponent(productId)}`, {
-      method: 'DELETE',
-      headers: getAuthHeaders(accessToken),
-    });
+    const res = await adminFetch(
+      `${sb.url}/rest/v1/products?id=eq.${encodeURIComponent(productId)}`,
+      { method: 'DELETE' },
+      accessToken
+    );
     if (!res.ok) {
       const errText = await res.text();
       throw new Error(`Gagal menghapus dari Supabase: ${errText}`);
@@ -344,14 +429,17 @@ export async function seedProductsToSupabase(products, accessToken) {
   const merged = mergeWithDefaultProducts(products);
   writeLocal(STORAGE_KEYS.products, merged);
   const rows = merged.map((p, idx) => toDbProductRow(normalizeProduct(p, idx), idx));
-  const res = await fetch(`${sb.url}/rest/v1/products`, {
-    method: 'POST',
-    headers: {
-      ...getAuthHeaders(accessToken),
-      Prefer: 'resolution=merge-duplicates',
+  const res = await adminFetch(
+    `${sb.url}/rest/v1/products`,
+    {
+      method: 'POST',
+      headers: {
+        Prefer: 'resolution=merge-duplicates',
+      },
+      body: JSON.stringify(rows),
     },
-    body: JSON.stringify(rows),
-  });
+    accessToken
+  );
   if (!res.ok) {
     throw new Error(`Gagal seed produk: ${await res.text()}`);
   }
@@ -368,14 +456,17 @@ export async function saveSettingsAndPromos({ settings, promos }, accessToken = 
       { key: 'store_config', value: settings, updated_at: new Date().toISOString() },
       { key: 'promo_cards', value: promos, updated_at: new Date().toISOString() },
     ];
-    const res = await fetch(`${sb.url}/rest/v1/store_settings`, {
-      method: 'POST',
-      headers: {
-        ...getAuthHeaders(accessToken),
-        Prefer: 'resolution=merge-duplicates',
+    const res = await adminFetch(
+      `${sb.url}/rest/v1/store_settings`,
+      {
+        method: 'POST',
+        headers: {
+          Prefer: 'resolution=merge-duplicates',
+        },
+        body: JSON.stringify(payload),
       },
-      body: JSON.stringify(payload),
-    });
+      accessToken
+    );
     if (!res.ok) {
       throw new Error(`Gagal menyimpan pengaturan ke Supabase: ${await res.text()}`);
     }
@@ -458,9 +549,11 @@ export async function loadOrders(accessToken = null) {
   if (!sb.enabled || !accessToken) return localOrders;
 
   try {
-    const res = await fetch(`${sb.url}/rest/v1/orders?select=*&order=created_at.desc&limit=200`, {
-      headers: getAuthHeaders(accessToken),
-    });
+    const res = await adminFetch(
+      `${sb.url}/rest/v1/orders?select=*&order=created_at.desc&limit=200`,
+      {},
+      accessToken
+    );
     if (res.ok) {
       const rows = await res.json();
       if (Array.isArray(rows)) return rows;
@@ -477,11 +570,14 @@ export async function updateOrderStatus(orderId, status, orders, accessToken = n
 
   const sb = getSupabaseConfig();
   if (sb.enabled && accessToken && !String(orderId).startsWith('local-')) {
-    const res = await fetch(`${sb.url}/rest/v1/orders?id=eq.${encodeURIComponent(orderId)}`, {
-      method: 'PATCH',
-      headers: getAuthHeaders(accessToken),
-      body: JSON.stringify({ status }),
-    });
+    const res = await adminFetch(
+      `${sb.url}/rest/v1/orders?id=eq.${encodeURIComponent(orderId)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      },
+      accessToken
+    );
     if (!res.ok) {
       throw new Error(`Gagal mengubah status pesanan: ${await res.text()}`);
     }
@@ -512,16 +608,18 @@ export async function uploadProductImage(file, accessToken = null) {
     .slice(0, 40) || 'bottle';
   const objectPath = `${Date.now()}-${baseName}.${ext || 'png'}`;
 
-  const res = await fetch(`${sb.url}/storage/v1/object/product-images/${objectPath}`, {
-    method: 'POST',
-    headers: {
-      apikey: sb.anonKey,
-      Authorization: `Bearer ${accessToken}`,
-      'Content-Type': file.type,
-      'x-upsert': 'true',
+  const res = await adminFetch(
+    `${sb.url}/storage/v1/object/product-images/${objectPath}`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': file.type,
+        'x-upsert': 'true',
+      },
+      body: file,
     },
-    body: file,
-  });
+    accessToken
+  );
 
   if (!res.ok) {
     const errText = await res.text();
@@ -621,11 +719,10 @@ export async function loadFavoriteStats(accessToken = null) {
   }
 
   try {
-    const res = await fetch(
+    const res = await adminFetch(
       `${sb.url}/rest/v1/favorite_events?select=product_id,product_name,action,created_at&order=created_at.desc&limit=5000`,
-      {
-        headers: getAuthHeaders(accessToken),
-      }
+      {},
+      accessToken
     );
     if (res.ok) {
       const rows = await res.json();
@@ -648,10 +745,11 @@ export async function clearFavoriteEvents(accessToken = null) {
 
   const sb = getSupabaseConfig();
   if (sb.enabled && accessToken) {
-    const res = await fetch(`${sb.url}/rest/v1/favorite_events?id=not.is.null`, {
-      method: 'DELETE',
-      headers: getAuthHeaders(accessToken),
-    });
+    const res = await adminFetch(
+      `${sb.url}/rest/v1/favorite_events?id=not.is.null`,
+      { method: 'DELETE' },
+      accessToken
+    );
     if (!res.ok) {
       throw new Error(`Gagal mereset data favorit: ${await res.text()}`);
     }

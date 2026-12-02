@@ -123,6 +123,22 @@ export default function AdminPanel() {
   };
 
   useEffect(() => {
+    const onSessionUpdated = (e) => {
+      if (e.detail) setSession(e.detail);
+    };
+    const onSessionExpired = () => {
+      setSession(null);
+      setLoginError('Sesi login admin sudah berakhir (1 jam). Silakan login ulang.');
+    };
+    window.addEventListener('scentplus:session-updated', onSessionUpdated);
+    window.addEventListener('scentplus:session-expired', onSessionExpired);
+    return () => {
+      window.removeEventListener('scentplus:session-updated', onSessionUpdated);
+      window.removeEventListener('scentplus:session-expired', onSessionExpired);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!session) return;
     refreshAll(session.accessToken);
 
