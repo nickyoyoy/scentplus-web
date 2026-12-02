@@ -790,6 +790,17 @@ const INFO_CONTENT = {
       `Operasional: ${STORE_CONFIG.location}`,
     ],
   },
+  privasi: {
+    title: 'Kebijakan Privasi (Privacy Policy)',
+    body: [
+      'SCENTPLUS menghargai dan melindungi privasi setiap pengunjung di scentplusofficial.com. Website ini bersifat aman dan ramah untuk semua kalangan usia (termasuk anak-anak) karena hanya menampilkan katalog parfum resmi tanpa konten dewasa maupun iklan pihak ketiga.',
+      '1. Data yang Kami Kumpulkan: Saat Anda mengisi formulir Checkout via WhatsApp, kami mencatat nama, nomor WhatsApp, alamat pengiriman, serta rincian pesanan agar tim CS resmi SCENTPLUS dapat memproses pengiriman dan memberikan layanan purnajual.',
+      '2. Penyimpanan Lokal (LocalStorage): Daftar Parfum Favorit dan cache katalog disimpan secara lokal di browser Anda agar pengalaman belanja lebih cepat dan tidak hilang saat halaman dimuat ulang.',
+      '3. Analitik Favorit Anonim: Saat Anda menekan tombol Favorit, sistem hanya mencatat ID & nama produk secara anonim untuk mengetahui varian parfum yang paling diminati, tanpa menyimpan identitas pribadi Anda.',
+      '4. Kerahasiaan & Keamanan Data: SCENTPLUS tidak pernah menjual, menyewakan, atau membagikan data pelanggan kepada pihak ketiga di luar kebutuhan pengiriman pesanan.',
+      `5. Hak Penghapusan Data: Jika Anda ingin memperbarui atau menghapus riwayat data pesanan Anda, silakan hubungi kami melalui email ${STORE_CONFIG.email} atau WhatsApp resmi ${STORE_CONFIG.whatsappCsDisplay}.`,
+    ],
+  },
 };
 
 export function InfoModal({ topic, onClose }) {
@@ -807,7 +818,7 @@ export function InfoModal({ topic, onClose }) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+      <div className="w-full max-w-lg max-h-[85dvh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
         <div className="flex items-center justify-between mb-4">
           <h2 id="judul-info-modal" className="text-lg font-bold text-[var(--color-ink-950)]">
             {content.title}

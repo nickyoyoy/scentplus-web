@@ -139,6 +139,15 @@ export default function Footer({ onOpenInfo, onSelectCategory }) {
                   Kontak CS
                 </button>
               </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onOpenInfo('privasi')}
+                  className="hover:text-[var(--color-ink-950)]"
+                >
+                  Kebijakan Privasi
+                </button>
+              </li>
             </ul>
           </div>
 
