@@ -29,6 +29,8 @@ export default function ProductEditorModal({ product, accessToken, onClose, onSa
     middleNotes: (product?.notes?.middle || []).join(', '),
     baseNotes: (product?.notes?.base || []).join(', '),
     image: product?.image || AVAILABLE_BOTTLE_IMAGES[0].url,
+    shopeeUrl: product?.shopeeUrl || '',
+    tiktokUrl: product?.tiktokUrl || '',
     isActive: product?.isActive !== false,
     stockStatus: product?.stockStatus || 'available',
     variants:
@@ -131,6 +133,8 @@ export default function ProductEditorModal({ product, accessToken, onClose, onSa
         base: parseNotes(form.baseNotes),
       },
       image: form.image.trim() || form.variants[0].image,
+      shopeeUrl: form.shopeeUrl.trim(),
+      tiktokUrl: form.tiktokUrl.trim(),
       variants: form.variants.map((v) => ({
         size: v.size.trim(),
         price: Number(v.price) || 0,
@@ -532,6 +536,44 @@ export default function ProductEditorModal({ product, accessToken, onClose, onSa
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* Marketplace Direct Product Links */}
+          <div className="p-4 rounded-2xl bg-[var(--color-surface-50)] border border-[var(--color-border-subtle)] space-y-3">
+            <div>
+              <p className="text-xs font-bold text-[var(--color-ink-950)]">
+                Link Produk Marketplace (Opsional)
+              </p>
+              <p className="text-[11px] text-[var(--color-ink-600)] mt-0.5">
+                Isi link produk langsung agar tombol Checkout Shopee / TikTok Shop otomatis membuka halaman parfum ini. Jika kosong, otomatis mengarah ke toko resmi SCENTPLUS.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-bold text-[var(--color-ink-700)] mb-1">
+                  Link Produk Shopee
+                </label>
+                <input
+                  type="url"
+                  value={form.shopeeUrl}
+                  onChange={(e) => setForm((p) => ({ ...p, shopeeUrl: e.target.value }))}
+                  placeholder="https://shopee.co.id/..."
+                  className="w-full h-10 px-3 rounded-xl border border-[var(--color-border-subtle)] bg-white text-xs text-[var(--color-ink-950)]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-[var(--color-ink-700)] mb-1">
+                  Link Produk TikTok Shop
+                </label>
+                <input
+                  type="url"
+                  value={form.tiktokUrl}
+                  onChange={(e) => setForm((p) => ({ ...p, tiktokUrl: e.target.value }))}
+                  placeholder="https://shop.tiktok.com/..."
+                  className="w-full h-10 px-3 rounded-xl border border-[var(--color-border-subtle)] bg-white text-xs text-[var(--color-ink-950)]"
+                />
+              </div>
             </div>
           </div>
 

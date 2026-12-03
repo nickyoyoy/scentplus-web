@@ -15,6 +15,8 @@ create table if not exists public.products (
   description text,
   notes jsonb default '{"top":[], "middle":[], "base":[]}'::jsonb,
   image_url text,
+  shopee_url text,
+  tiktok_url text,
   variants jsonb default '[]'::jsonb,
   sections jsonb default '["featured"]'::jsonb,
   is_active boolean default true,
@@ -23,6 +25,10 @@ create table if not exists public.products (
   updated_at timestamp with time zone default timezone('utc'::text, now()),
   created_at timestamp with time zone default timezone('utc'::text, now())
 );
+
+alter table public.products
+  add column if not exists shopee_url text,
+  add column if not exists tiktok_url text;
 
 -- 2. Tabel Orders / Lead Recovery WACommerce
 create table if not exists public.orders (

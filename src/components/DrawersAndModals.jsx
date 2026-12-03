@@ -7,6 +7,7 @@ import {
   HeartIcon,
   BagIcon,
   WhatsAppIcon,
+  TikTokIcon,
   ClockIcon,
   CheckCircleIcon,
 } from './Icons';
@@ -16,6 +17,23 @@ import {
   buildWhatsAppCheckoutUrl,
 } from '../config/store';
 import { recordCheckoutLead } from '../lib/storeRepository';
+
+function getDefaultMarketplaceLinks(storeSettings = STORE_CONFIG) {
+  const list = storeSettings?.marketplaces || STORE_CONFIG.marketplaces || [];
+  const shopee = list.find((m) => /shopee/i.test(m.name))?.url || 'https://s.shopee.co.id/AUw0MvQC3N';
+  const tiktok =
+    list.find((m) => /tiktok/i.test(m.name))?.url ||
+    'https://www.tiktok.com/@scentplus?_r=1&_t=ZS-9BrTnS1EKKi';
+  return { shopee, tiktok };
+}
+
+function getProductMarketplaceLinks(product, storeSettings = STORE_CONFIG) {
+  const fallback = getDefaultMarketplaceLinks(storeSettings);
+  return {
+    shopee: (product?.shopeeUrl || '').trim() || fallback.shopee,
+    tiktok: (product?.tiktokUrl || '').trim() || fallback.tiktok,
+  };
+}
 
 function useEscapeToClose(isOpen, onClose) {
   useEffect(() => {
@@ -185,27 +203,54 @@ export function ScentDetailModal({
               </div>
             </div>
 
-            <div className="pt-3 flex flex-col sm:flex-row gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  onAdd(product, selectedVariant);
-                  onClose();
-                }}
-                className="flex-1 min-h-11 px-4 rounded-xl bg-[var(--color-accent-900)] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-[var(--color-accent-800)]"
-              >
-                <PlusIcon className="w-4 h-4" />
-                <span>Tambah ({formatRupiah(selectedVariant.price)})</span>
-              </button>
-              <a
-                href={quickWaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-11 px-4 rounded-xl bg-[#15803D] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#166534]"
-              >
-                <WhatsAppIcon className="w-4 h-4" />
-                <span>Tanya CS WA</span>
-              </a>
+            <div className="pt-3 space-y-2.5">
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onAdd(product, selectedVariant);
+                    onClose();
+                  }}
+                  className="flex-1 min-h-11 px-4 rounded-xl bg-[var(--color-accent-900)] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-[var(--color-accent-800)]"
+                >
+                  <PlusIcon className="w-4 h-4" />
+                  <span>Tambah ({formatRupiah(selectedVariant.price)})</span>
+                </button>
+                <a
+                  href={quickWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-11 px-4 rounded-xl bg-[#15803D] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#166534]"
+                >
+                  <WhatsAppIcon className="w-4 h-4" />
+                  <span>Tanya CS WA</span>
+                </a>
+              </div>
+              {(() => {
+                const links = getProductMarketplaceLinks(product, storeSettings);
+                return (
+                  <div className="grid grid-cols-2 gap-2">
+                    <a
+                      href={links.shopee}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-10 px-3 rounded-xl border border-[#EE4D2D]/30 bg-[#FFF5F2] text-[#C8371A] text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[#EE4D2D] hover:text-white transition-colors"
+                    >
+                      <BagIcon className="w-3.5 h-3.5" />
+                      <span>Beli di Shopee</span>
+                    </a>
+                    <a
+                      href={links.tiktok}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-10 px-3 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-50)] text-[var(--color-ink-950)] text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[var(--color-ink-950)] hover:text-white transition-colors"
+                    >
+                      <TikTokIcon className="w-3.5 h-3.5" />
+                      <span>Beli di TikTok Shop</span>
+                    </a>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>
@@ -520,6 +565,51 @@ export function CartDrawer({
               <WhatsAppIcon className="w-5 h-5" />
               <span>Checkout via CS WhatsApp</span>
             </button>
+
+            {(() => {
+              const uniqueProducts = [];
+              const seenIds = new Set();
+              for (const item of cartItems) {
+                if (!seenIds.has(item.productId) && item.product) {
+                  seenIds.add(item.productId);
+                  uniqueProducts.push(item.product);
+                }
+              }
+              const singleProduct = uniqueProducts.length === 1 ? uniqueProducts[0] : null;
+              const links = singleProduct
+                ? getProductMarketplaceLinks(singleProduct, storeSettings)
+                : getDefaultMarketplaceLinks(storeSettings);
+
+              return (
+                <div className="pt-1 space-y-2">
+                  <p className="text-[11px] font-medium text-center text-[var(--color-ink-600)]">
+                    {singleProduct
+                      ? `Atau checkout ${singleProduct.name} via Marketplace`
+                      : 'Atau belanja di Toko Resmi Marketplace'}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <a
+                      href={links.shopee}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-10 px-3 rounded-xl border border-[#EE4D2D]/30 bg-[#FFF5F2] text-[#C8371A] text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[#EE4D2D] hover:text-white transition-colors"
+                    >
+                      <BagIcon className="w-3.5 h-3.5" />
+                      <span>Shopee</span>
+                    </a>
+                    <a
+                      href={links.tiktok}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-10 px-3 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-50)] text-[var(--color-ink-950)] text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[var(--color-ink-950)] hover:text-white transition-colors"
+                    >
+                      <TikTokIcon className="w-3.5 h-3.5" />
+                      <span>TikTok Shop</span>
+                    </a>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         )}
       </div>

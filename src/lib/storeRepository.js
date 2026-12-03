@@ -109,6 +109,8 @@ export function normalizeProduct(raw, idx = 0) {
       base: Array.isArray(raw.notes?.base) ? raw.notes.base : [],
     },
     image: baseImage,
+    shopeeUrl: raw.shopeeUrl || raw.shopee_url || '',
+    tiktokUrl: raw.tiktokUrl || raw.tiktok_url || '',
     variants: Array.isArray(raw.variants) && raw.variants.length > 0
       ? raw.variants.map((v) => ({ ...v, image: resolveFreshImageUrl(v.image || baseImage) }))
       : [{ size: '50ml', price: 219000, image: baseImage }],
@@ -133,6 +135,8 @@ function toDbProductRow(p, idx = 0) {
     description: p.description,
     notes: p.notes,
     image_url: p.image,
+    shopee_url: (p.shopeeUrl || '').trim() || null,
+    tiktok_url: (p.tiktokUrl || '').trim() || null,
     variants: p.variants,
     sections: p.sections,
     is_active: p.isActive !== false,
