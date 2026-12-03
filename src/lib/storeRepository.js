@@ -84,6 +84,57 @@ export function getSupabaseConfig() {
   };
 }
 
+const DEFAULT_MARKETPLACE_URLS = {
+  'dominant-wild': {
+    shopee: 'https://shopee.co.id/product/710580275/24007478614',
+    tiktok: 'https://shop-id.tokopedia.com/pdp/1738452462331725000',
+  },
+  staycation: {
+    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Staycation',
+    tiktok: '',
+  },
+  '925-signature': {
+    shopee: 'https://shopee.co.id/product/710580275/26929431160',
+    tiktok: 'https://shop-id.tokopedia.com/pdp/1731004385608041672',
+  },
+  dominant: {
+    shopee: 'https://shopee.co.id/product/710580275/23213321408',
+    tiktok: 'https://shop-id.tokopedia.com/pdp/1731289749643429064',
+  },
+  'side-effect': {
+    shopee: 'https://shopee.co.id/product/710580275/23033696379',
+    tiktok: 'https://shop-id.tokopedia.com/pdp/1731813744615654600',
+  },
+  'bc-925': {
+    shopee: 'https://shopee.co.id/product/710580275/55054902755',
+    tiktok: 'https://shop-id.tokopedia.com/pdp/1734083566050313416',
+  },
+  'bc-505': {
+    shopee: 'https://shopee.co.id/product/710580275/26094106118',
+    tiktok: 'https://shop-id.tokopedia.com/pdp/1734083693829981384',
+  },
+  'bc-love': {
+    shopee: 'https://shopee.co.id/product/710580275/29994112323',
+    tiktok: 'https://shop-id.tokopedia.com/pdp/1734090676749698248',
+  },
+  'bc-place': {
+    shopee: 'https://shopee.co.id/product/710580275/50354902853',
+    tiktok: 'https://shop-id.tokopedia.com/pdp/1734090482444960968',
+  },
+  'bc-wg': {
+    shopee: 'https://shopee.co.id/product/710580275/49804927294',
+    tiktok: 'https://shop-id.tokopedia.com/pdp/1734083704545969352',
+  },
+  'mr-crush-special-edition': {
+    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Mr%20Crush',
+    tiktok: '',
+  },
+  elite: {
+    shopee: 'https://shopee.co.id/product/710580275/29906440662',
+    tiktok: 'https://shop-id.tokopedia.com/pdp/1731289766265128136',
+  },
+};
+
 function resolveFreshImageUrl(url) {
   if (url === '/images/scentplus/ELITE-50ml.png') return '/images/scentplus/ELITE-50ml-v2.png';
   if (url === '/images/scentplus/ELITE-100ml.png') return '/images/scentplus/ELITE-100ml-v2.png';
@@ -109,8 +160,8 @@ export function normalizeProduct(raw, idx = 0) {
       base: Array.isArray(raw.notes?.base) ? raw.notes.base : [],
     },
     image: baseImage,
-    shopeeUrl: raw.shopeeUrl || raw.shopee_url || '',
-    tiktokUrl: raw.tiktokUrl || raw.tiktok_url || '',
+    shopeeUrl: raw.shopeeUrl || raw.shopee_url || DEFAULT_MARKETPLACE_URLS[raw.id]?.shopee || '',
+    tiktokUrl: raw.tiktokUrl || raw.tiktok_url || DEFAULT_MARKETPLACE_URLS[raw.id]?.tiktok || '',
     variants: Array.isArray(raw.variants) && raw.variants.length > 0
       ? raw.variants.map((v) => ({ ...v, image: resolveFreshImageUrl(v.image || baseImage) }))
       : [{ size: '50ml', price: 219000, image: baseImage }],
