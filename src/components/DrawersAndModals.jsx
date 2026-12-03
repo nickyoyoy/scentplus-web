@@ -229,19 +229,13 @@ export function CartDrawer({
   useEscapeToClose(isOpen, onClose);
   const [promoInput, setPromoInput] = useState('');
   const [promoError, setPromoError] = useState('');
-  const [step, setStep] = useState('cart'); // cart | wacommerce | sent
-  const [customerName, setCustomerName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [address, setAddress] = useState('');
-  const [notes, setNotes] = useState('');
-  const [formError, setFormError] = useState('');
+  const [step, setStep] = useState('cart'); // cart | sent
   const [lastWaUrl, setLastWaUrl] = useState('');
 
   useEffect(() => {
     if (!isOpen) {
       setStep('cart');
       setPromoError('');
-      setFormError('');
     }
   }, [isOpen]);
 
@@ -275,18 +269,12 @@ export function CartDrawer({
     }
   };
 
-  const handleWhatsAppCheckout = (e) => {
-    e.preventDefault();
-    if (!customerName.trim() || !phone.trim() || !address.trim()) {
-      setFormError('Lengkapi nama penerima, nomor WhatsApp aktif, dan alamat pengiriman.');
-      return;
-    }
-    setFormError('');
+  const handleWhatsAppCheckout = () => {
     recordCheckoutLead({
-      customerName: customerName.trim(),
-      phone: phone.trim(),
-      address: address.trim(),
-      notes,
+      customerName: 'Pengunjung Website',
+      phone: 'Via WhatsApp',
+      address: 'Konfirmasi langsung dengan CS di WhatsApp',
+      notes: '',
       cartItems,
       subtotal,
       discount,
@@ -299,10 +287,6 @@ export function CartDrawer({
       discount,
       promoApplied: hasPromoFeature && promoApplied,
       total,
-      customerName: customerName.trim(),
-      phone: phone.trim(),
-      address: address.trim(),
-      notes,
       storeConfig: storeSettings,
     });
     setLastWaUrl(waUrl);
@@ -323,11 +307,7 @@ export function CartDrawer({
       <div className="w-full max-w-md bg-white h-dvh flex flex-col shadow-2xl">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border-subtle)]">
           <h2 id="judul-keranjang" className="text-lg font-bold text-[var(--color-ink-950)]">
-            {step === 'sent'
-              ? 'Dialihkan ke WhatsApp CS'
-              : step === 'wacommerce'
-              ? 'Checkout via WhatsApp CS'
-              : 'Keranjang Belanja'}
+            {step === 'sent' ? 'Dialihkan ke WhatsApp CS' : 'Keranjang Belanja'}
           </h2>
           <button
             type="button"
@@ -387,84 +367,6 @@ export function CartDrawer({
                 Lihat Koleksi Parfum
               </button>
             </div>
-          ) : step === 'wacommerce' ? (
-            <form id="form-wacommerce" onSubmit={handleWhatsAppCheckout} className="space-y-4">
-              <div className="p-3.5 rounded-xl bg-[var(--color-accent-50)] border border-[var(--color-accent-100)] text-xs text-[var(--color-ink-700)] leading-relaxed">
-                Lengkapi data di bawah ini. Saat Anda klik <strong className="text-[var(--color-ink-950)]">Kirim ke CS WhatsApp</strong>, rincian pesanan dan alamat otomatis terisi rapi di chat WhatsApp Anda.
-              </div>
-
-              {formError && (
-                <p role="alert" className="p-3 rounded-xl bg-[#FBEFEF] text-[#9B1C1C] text-xs font-semibold">
-                  {formError}
-                </p>
-              )}
-
-              <div>
-                <label htmlFor="wa-nama" className="block text-xs font-bold text-[var(--color-ink-900)] mb-1.5">
-                  Nama penerima
-                </label>
-                <input
-                  id="wa-nama"
-                  type="text"
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Nama lengkap Anda"
-                  className="w-full h-11 px-3.5 rounded-xl border border-[var(--color-border-subtle)] text-sm text-[var(--color-ink-950)]"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="wa-hp" className="block text-xs font-bold text-[var(--color-ink-900)] mb-1.5">
-                  Nomor WhatsApp aktif
-                </label>
-                <input
-                  id="wa-hp"
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="08xxxxxxxxxx"
-                  className="w-full h-11 px-3.5 rounded-xl border border-[var(--color-border-subtle)] text-sm text-[var(--color-ink-950)]"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="wa-alamat" className="block text-xs font-bold text-[var(--color-ink-900)] mb-1.5">
-                  Alamat pengiriman lengkap
-                </label>
-                <textarea
-                  id="wa-alamat"
-                  rows="3"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Jalan, nomor rumah, kecamatan, dan kota"
-                  className="w-full p-3.5 rounded-xl border border-[var(--color-border-subtle)] text-sm text-[var(--color-ink-950)]"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="wa-catatan" className="block text-xs font-bold text-[var(--color-ink-900)] mb-1.5">
-                  Catatan tambahan (opsional)
-                </label>
-                <input
-                  id="wa-catatan"
-                  type="text"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Misal: kartu ucapan atau kurir pilihan"
-                  className="w-full h-11 px-3.5 rounded-xl border border-[var(--color-border-subtle)] text-sm text-[var(--color-ink-950)]"
-                />
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-[var(--color-surface-50)] border border-[var(--color-border-subtle)] text-sm space-y-1">
-                <div className="flex justify-between text-[var(--color-ink-700)]">
-                  <span>Estimasi total pesanan</span>
-                  <span className="font-extrabold text-[var(--color-ink-950)]">{formatRupiah(total)}</span>
-                </div>
-                <p className="text-xs text-[var(--color-ink-600)]">
-                  Ongkir final dan info pembayaran/QRIS akan dikonfirmasi langsung oleh CS WACommerce.
-                </p>
-              </div>
-            </form>
           ) : (
             <div className="space-y-4">
               {freeShippingThreshold > 0 && (
@@ -594,52 +496,30 @@ export function CartDrawer({
 
         {cartItems.length > 0 && step !== 'sent' && (
           <div className="border-t border-[var(--color-border-subtle)] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-white space-y-3">
-            {step === 'cart' ? (
-              <>
-                <div className="space-y-1.5 text-sm">
-                  <div className="flex justify-between text-[var(--color-ink-700)]">
-                    <span>Subtotal</span>
-                    <span>{formatRupiah(subtotal)}</span>
-                  </div>
-                  {discount > 0 && (
-                    <div className="flex justify-between text-[var(--color-accent-900)] font-semibold">
-                      <span>Diskon ({activePromoCode})</span>
-                      <span>-{formatRupiah(discount)}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between text-base font-extrabold text-[var(--color-ink-950)] pt-2 border-t border-[var(--color-surface-100)]">
-                    <span>Estimasi Total</span>
-                    <span>{formatRupiah(total)}</span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setStep('wacommerce')}
-                  className="w-full min-h-12 rounded-xl bg-[#15803D] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#166534] transition-colors"
-                >
-                  <WhatsAppIcon className="w-5 h-5" />
-                  <span>Checkout via CS WhatsApp</span>
-                </button>
-              </>
-            ) : (
-              <div className="flex gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setStep('cart')}
-                  className="min-h-12 px-4 rounded-xl border border-[var(--color-border-subtle)] text-sm font-semibold text-[var(--color-ink-900)] hover:bg-[var(--color-surface-100)]"
-                >
-                  Kembali
-                </button>
-                <button
-                  type="submit"
-                  form="form-wacommerce"
-                  className="flex-1 min-h-12 rounded-xl bg-[#15803D] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#166534]"
-                >
-                  <WhatsAppIcon className="w-5 h-5" />
-                  <span>Kirim ke CS WhatsApp</span>
-                </button>
+            <div className="space-y-1.5 text-sm">
+              <div className="flex justify-between text-[var(--color-ink-700)]">
+                <span>Subtotal</span>
+                <span>{formatRupiah(subtotal)}</span>
               </div>
-            )}
+              {discount > 0 && (
+                <div className="flex justify-between text-[var(--color-accent-900)] font-semibold">
+                  <span>Diskon ({activePromoCode})</span>
+                  <span>-{formatRupiah(discount)}</span>
+                </div>
+              )}
+              <div className="flex justify-between text-base font-extrabold text-[var(--color-ink-950)] pt-2 border-t border-[var(--color-surface-100)]">
+                <span>Estimasi Total</span>
+                <span>{formatRupiah(total)}</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleWhatsAppCheckout}
+              className="w-full min-h-12 rounded-xl bg-[#15803D] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#166534] transition-colors"
+            >
+              <WhatsAppIcon className="w-5 h-5" />
+              <span>Checkout via CS WhatsApp</span>
+            </button>
           </div>
         )}
       </div>

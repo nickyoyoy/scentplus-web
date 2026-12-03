@@ -80,16 +80,21 @@ export function buildWhatsAppCheckoutUrl({
     lines.push('Status Ongkir: Memenuhi syarat promo Gratis Ongkir');
   }
 
-  lines.push('');
-  lines.push('*Data Penerima:*');
-  lines.push(`Nama: ${customerName}`);
-  lines.push(`No. WhatsApp: ${phone}`);
-  lines.push(`Alamat: ${address}`);
-  if (notes && notes.trim()) {
-    lines.push(`Catatan: ${notes.trim()}`);
+  if (customerName || phone || address) {
+    lines.push('');
+    lines.push('*Data Penerima:*');
+    if (customerName) lines.push(`Nama: ${customerName}`);
+    if (phone) lines.push(`No. WhatsApp: ${phone}`);
+    if (address) lines.push(`Alamat: ${address}`);
+    if (notes && notes.trim()) {
+      lines.push(`Catatan: ${notes.trim()}`);
+    }
+    lines.push('');
+    lines.push('Mohon dibantu cek ongkir dan info pembayarannya ya min. Terima kasih!');
+  } else {
+    lines.push('');
+    lines.push('Mohon dibantu cek ongkir dan info pembayarannya ya min, nanti saya infokan nama dan alamat pengirimannya di sini. Terima kasih!');
   }
-  lines.push('');
-  lines.push('Mohon dibantu cek ongkir dan info pembayarannya ya min. Terima kasih!');
 
   const encoded = encodeURIComponent(lines.join('\n'));
   const waNumber = storeConfig.whatsappCsNumber || STORE_CONFIG.whatsappCsNumber;
