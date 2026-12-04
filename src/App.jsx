@@ -366,6 +366,7 @@ export default function App() {
           onAddFeatured={handleAddToCart}
           onDecreaseFeatured={handleDecreaseCart}
           onInspectProduct={handleInspectProduct}
+          onOpenSampleClaim={() => setSampleModalOpen(true)}
         />
 
         {/* 2. Animated Motion Categories Row */}

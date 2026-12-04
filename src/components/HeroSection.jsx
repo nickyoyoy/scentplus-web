@@ -172,7 +172,10 @@ export default function HeroSection({
   onAddFeatured,
   onDecreaseFeatured,
   onInspectProduct,
+  onOpenSampleClaim,
 }) {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -184,6 +187,14 @@ export default function HeroSection({
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
   }, []);
+
+  useEffect(() => {
+    if (prefersReducedMotion || isPaused || selectedId !== null) return undefined;
+    const timer = window.setInterval(() => {
+      setActiveSlide((prev) => (prev === 0 ? 1 : 0));
+    }, 7500);
+    return () => window.clearInterval(timer);
+  }, [prefersReducedMotion, isPaused, selectedId]);
 
   const lineup = HERO_CONSTELLATION.map((item) => {
     const product = products.find((p) => p.id === item.id);
@@ -207,8 +218,18 @@ export default function HeroSection({
     setPointer({ x: 0, y: 0 });
   };
 
-  const activeCanvas = selectedItem ? selectedItem.canvasClass : DEFAULT_CANVAS;
-  const activeWatermark = selectedItem ? selectedItem.watermark : 'SCENTPLUS';
+  const activeCanvas =
+    activeSlide === 1
+      ? 'from-[#E4F2EC] via-[#F2F9F5] to-[#EDF4F0]'
+      : selectedItem
+      ? selectedItem.canvasClass
+      : DEFAULT_CANVAS;
+  const activeWatermark =
+    activeSlide === 1
+      ? 'FREE VIAL 5ML'
+      : selectedItem
+      ? selectedItem.watermark
+      : 'SCENTPLUS';
   const activeCartQty = selectedItem
     ? getCartQty(selectedItem.product.id, selectedItem.variant.size)
     : 0;
@@ -217,34 +238,78 @@ export default function HeroSection({
     <section id="beranda" className="pt-4 sm:pt-5 pb-6 sm:pb-10">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div
+          onMouseEnter={() => setIsPaused(true)}
           onMouseMove={handlePointerMove}
-          onMouseLeave={handlePointerLeave}
+          onMouseLeave={() => {
+            setIsPaused(false);
+            handlePointerLeave();
+          }}
           className={`relative overflow-hidden rounded-[24px] sm:rounded-[30px] bg-gradient-to-br ${activeCanvas} transition-colors duration-700 min-h-[430px] sm:min-h-[480px] lg:min-h-[520px] flex flex-col justify-between border border-black/[0.04]`}
         >
-          {/* Top Status Row */}
-          <div className="relative z-30 flex items-center justify-between px-5 sm:px-7 lg:px-9 pt-5 sm:pt-6">
+          {/* Top Status & Slide Switcher Row */}
+          <div className="relative z-30 flex items-center justify-between gap-2 px-5 sm:px-7 lg:px-9 pt-5 sm:pt-6 flex-wrap">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-white text-xs font-bold text-[var(--color-ink-950)] shadow-2xs">
               <span
                 className="w-2 h-2 rounded-full bg-[var(--color-accent-900)]"
                 aria-hidden="true"
               />
               <span>
-                {selectedItem
+                {activeSlide === 1
+                  ? 'Promo Spesial · Gratis Vial 5ml'
+                  : selectedItem
                   ? `${selectedItem.product.name} · 50ml`
                   : 'Klik botol untuk detail'}
               </span>
             </div>
 
-            {selectedItem && (
-              <button
-                type="button"
-                onClick={() => setSelectedId(null)}
-                className="inline-flex items-center gap-1.5 min-h-9 px-3.5 rounded-full bg-white/90 hover:bg-white text-xs font-bold text-[var(--color-ink-950)] border border-white shadow-xs transition-all"
+            <div className="flex items-center gap-2">
+              {selectedItem && activeSlide === 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedId(null)}
+                  className="inline-flex items-center gap-1.5 min-h-9 px-3.5 rounded-full bg-white/90 hover:bg-white text-xs font-bold text-[var(--color-ink-950)] border border-white shadow-xs transition-all"
+                >
+                  <CloseIcon className="w-3.5 h-3.5" />
+                  <span>Tutup Detail</span>
+                </button>
+              )}
+
+              <div
+                className="inline-flex items-center p-1 rounded-full bg-white/90 border border-white shadow-2xs"
+                role="tablist"
+                aria-label="Slide Banner Utama"
               >
-                <CloseIcon className="w-3.5 h-3.5" />
-                <span>Tutup Detail</span>
-              </button>
-            )}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSlide === 0}
+                  onClick={() => setActiveSlide(0)}
+                  className={`px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold transition-colors ${
+                    activeSlide === 0
+                      ? 'bg-[var(--color-ink-950)] text-white'
+                      : 'text-[var(--color-ink-700)] hover:text-[var(--color-ink-950)]'
+                  }`}
+                >
+                  Koleksi 50ml
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSlide === 1}
+                  onClick={() => {
+                    setSelectedId(null);
+                    setActiveSlide(1);
+                  }}
+                  className={`px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold transition-colors ${
+                    activeSlide === 1
+                      ? 'bg-[#153E30] text-white'
+                      : 'text-[var(--color-ink-700)] hover:text-[var(--color-ink-950)]'
+                  }`}
+                >
+                  Gratis Vial 5ml
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Dynamic Oversized Display Wordmark */}
@@ -264,7 +329,70 @@ export default function HeroSection({
             </span>
           </div>
 
-          {/* DESKTOP / TABLET: Abstract Floating Constellation Stage (11 Bottles) */}
+          {activeSlide === 1 ? (
+            /* SLIDE 2: GRATIS VIAL 5ML PROMO SPOTLIGHT */
+            <div className="relative z-20 flex-1 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 px-5 sm:px-8 lg:px-12 py-6 sm:py-8">
+              <div className="lg:col-span-7 space-y-3 text-center lg:text-left">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-[0.14em] text-[#153E30]">
+                  Sampel Parfum Gratis · 5ml
+                </span>
+                <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-4xl font-extrabold text-[var(--color-ink-950)] leading-tight">
+                  Coba Aroma SCENTPLUS Gratis Ukuran 5ml
+                </h1>
+                <p className="text-sm sm:text-base text-[var(--color-ink-700)] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                  Isi form singkat (Nama Lengkap, No. WhatsApp &amp; 1 Akun Sosmed) untuk klaim Free Vial 5ml varian random sesuai stok, langsung terhubung ke CS WhatsApp resmi.
+                </p>
+                <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+                  <button
+                    type="button"
+                    onClick={onOpenSampleClaim}
+                    className="inline-flex items-center gap-2.5 min-h-11 pl-5 pr-1.5 py-1 rounded-full bg-[#153E30] text-white text-sm font-semibold hover:bg-[#1B4D3C] transition-colors shadow-sm"
+                  >
+                    <span>Klaim Free Vial 5ml</span>
+                    <span className="w-8 h-8 rounded-full bg-white text-[#153E30] flex items-center justify-center">
+                      <ArrowRightIcon className="w-4 h-4" />
+                    </span>
+                  </button>
+                  <a
+                    href="#koleksi"
+                    className="inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-white border border-[var(--color-border-subtle)] text-sm font-semibold text-[var(--color-ink-950)] hover:border-[var(--color-ink-950)] transition-colors"
+                  >
+                    Lihat Semua Koleksi
+                  </a>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 flex items-center justify-center">
+                <div
+                  onClick={onOpenSampleClaim}
+                  className="cursor-pointer group rounded-3xl bg-white p-4 sm:p-5 shadow-[0_18px_36px_rgba(17,19,21,0.10)] border border-white max-w-[260px] sm:max-w-[300px] w-full transition-transform hover:-translate-y-1"
+                >
+                  <div className="aspect-square rounded-2xl bg-[var(--color-surface-50)] overflow-hidden flex items-center justify-center">
+                    <img
+                      src="/images/scentplus/FIORE-SIGNATURE-5ml.jpg"
+                      alt="Free Vial 5ml SCENTPLUS"
+                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                  <div className="mt-3 flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-extrabold text-[var(--color-ink-950)]">
+                        Free Vial 5ml
+                      </p>
+                      <p className="text-[11px] text-[var(--color-ink-600)]">
+                        Varian Random · Gratis
+                      </p>
+                    </div>
+                    <span className="text-xs font-bold text-[#153E30]">
+                      Klaim &rarr;
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* DESKTOP / TABLET: Abstract Floating Constellation Stage (11 Bottles) */}
           <div
             role="group"
             aria-label="Koleksi botol parfum Scentplus 50ml"
@@ -567,6 +695,8 @@ export default function HeroSection({
               </div>
             )}
           </div>
+            </>
+          )}
         </div>
       </div>
     </section>
