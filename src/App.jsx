@@ -311,6 +311,16 @@ export default function App() {
   const activeCategoryName =
     CATEGORIES.find((c) => c.id === activeCategory)?.name || '';
 
+  const singleCatalog = useMemo(
+    () => filteredCatalog.filter((p) => p.category !== 'bundling'),
+    [filteredCatalog]
+  );
+
+  const bundlingCatalog = useMemo(
+    () => filteredCatalog.filter((p) => p.category === 'bundling'),
+    [filteredCatalog]
+  );
+
   if (isAdminRoute) {
     return (
       <Suspense
@@ -414,19 +424,57 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4">
-                {filteredCatalog.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    getCartQty={getCartQty}
-                    isWishlisted={wishlist.includes(product.id)}
-                    onAdd={handleAddToCart}
-                    onDecrease={handleDecreaseCart}
-                    onToggleWishlist={handleToggleWishlist}
-                    onInspect={handleInspectProduct}
-                  />
-                ))}
+              <div className="space-y-8 sm:space-y-10">
+                {singleCatalog.length > 0 && (
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4">
+                    {singleCatalog.map((product) => (
+                      <ProductCard
+                        key={product.id}
+                        product={product}
+                        getCartQty={getCartQty}
+                        isWishlisted={wishlist.includes(product.id)}
+                        onAdd={handleAddToCart}
+                        onDecrease={handleDecreaseCart}
+                        onToggleWishlist={handleToggleWishlist}
+                        onInspect={handleInspectProduct}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {bundlingCatalog.length > 0 && (
+                  <div id="paket-bundling">
+                    {singleCatalog.length > 0 && (
+                      <div className="flex items-baseline justify-between gap-3 mb-4 pt-2 border-t border-[var(--color-border-subtle)]">
+                        <div>
+                          <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-[var(--color-ink-950)]">
+                            Paket Bundling Hemat
+                          </h3>
+                          <p className="text-xs sm:text-sm text-[var(--color-ink-600)] mt-0.5">
+                            Kombinasi 2–3 botol best seller dengan harga lebih hemat.
+                          </p>
+                        </div>
+                        <span className="text-xs font-semibold text-[var(--color-ink-600)] shrink-0">
+                          {bundlingCatalog.length} Paket
+                        </span>
+                      </div>
+                    )}
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                      {bundlingCatalog.map((product) => (
+                        <ProductCard
+                          key={product.id}
+                          product={product}
+                          getCartQty={getCartQty}
+                          isWishlisted={wishlist.includes(product.id)}
+                          onAdd={handleAddToCart}
+                          onDecrease={handleDecreaseCart}
+                          onToggleWishlist={handleToggleWishlist}
+                          onInspect={handleInspectProduct}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>

@@ -11,7 +11,10 @@ function ProductCard({
   onToggleWishlist,
   onInspect,
 }) {
-  const [selectedIndex, setSelectedIndex] = useState(product.variants.length - 1);
+  const [selectedIndex, setSelectedIndex] = useState(
+    product.category === 'bundling' ? 0 : product.variants.length - 1
+  );
+  const [showAllVariants, setShowAllVariants] = useState(false);
   const safeIndex = Math.min(selectedIndex, Math.max(0, product.variants.length - 1));
   const activeVariant = product.variants[safeIndex] || product.variants[0];
   const activeImage = activeVariant.image || product.image;
@@ -19,6 +22,12 @@ function ProductCard({
   const isSoldOut = product.stockStatus === 'soldout';
   const isPreOrder = product.stockStatus === 'preorder';
   const isBundle = product.category === 'bundling';
+  const maxVisibleVariants = 4;
+  const hasExtraVariants = product.variants.length > maxVisibleVariants;
+  const visibleVariants =
+    hasExtraVariants && !showAllVariants
+      ? product.variants.slice(0, maxVisibleVariants)
+      : product.variants;
   const originalPrice = Number(activeVariant.originalPrice) || 0;
   const hasDiscount = originalPrice > activeVariant.price;
   const discountPct = hasDiscount
@@ -118,7 +127,7 @@ function ProductCard({
 
         {/* Compact Size Chips */}
         <div className="mt-2 sm:mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label={`Pilih ukuran ${product.name}`}>
-          {product.variants.map((variant, idx) => {
+          {visibleVariants.map((variant, idx) => {
             const isSelected = idx === safeIndex;
             return (
               <button
@@ -126,7 +135,7 @@ function ProductCard({
                 type="button"
                 onClick={() => setSelectedIndex(idx)}
                 aria-pressed={isSelected}
-                className={`min-h-8 px-2 sm:px-2.5 rounded-md text-[11px] font-semibold transition-colors border ${
+                className={`min-h-8 px-2 sm:px-2.5 rounded-md text-[11px] font-semibold transition-colors border text-left ${
                   isSelected
                     ? 'bg-[var(--color-ink-950)] text-white border-[var(--color-ink-950)]'
                     : 'bg-[var(--color-surface-50)] text-[var(--color-ink-700)] border-[var(--color-border-subtle)] hover:border-[var(--color-ink-950)]'
@@ -136,6 +145,15 @@ function ProductCard({
               </button>
             );
           })}
+          {hasExtraVariants && (
+            <button
+              type="button"
+              onClick={() => setShowAllVariants((prev) => !prev)}
+              className="min-h-8 px-2 rounded-md text-[11px] font-semibold border border-dashed border-[var(--color-border-strong)] text-[var(--color-ink-700)] hover:text-[var(--color-ink-950)] hover:border-[var(--color-ink-950)] transition-colors"
+            >
+              {showAllVariants ? 'Ringkas' : `+${product.variants.length - maxVisibleVariants} varian`}
+            </button>
+          )}
         </div>
 
         {/* Price */}
