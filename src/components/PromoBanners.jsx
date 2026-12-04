@@ -121,7 +121,10 @@ export function PromoCardsRow({ promos: customPromos, onClaimPromo, onOpenSample
           {promos.map((promo) => (
             <article
               key={promo.id}
-              className={`rounded-[22px] overflow-hidden flex flex-col justify-between ${promo.bottomBg} border border-black/5`}
+              onClick={promo.onClick}
+              className={`rounded-[22px] overflow-hidden flex flex-col justify-between ${promo.bottomBg} border border-black/5 ${
+                promo.onClick ? 'cursor-pointer hover:shadow-md transition-shadow' : ''
+              }`}
             >
               {/* Compact Colored Top Header */}
               <div className={`${promo.topBg} ${promo.topText} px-5 pt-5 pb-12`}>

@@ -382,7 +382,19 @@ export default function App() {
           }}
         />
 
-        {/* 3. Main Collection Catalog (5-column desktop grid matching video) */}
+        {/* 3. Promo Cards Row (Gratis Vial 5ml placed above catalog for high visibility) */}
+        <PromoCardsRow
+          promos={promos}
+          onClaimPromo={handleClaimPromo}
+          onOpenSampleClaim={() => setSampleModalOpen(true)}
+          onJumpToCatalog={() => {
+            setShowAllCatalog(true);
+            const el = document.getElementById('koleksi');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+          }}
+        />
+
+        {/* 4. Main Collection Catalog (5-column desktop grid matching video) */}
         <section id="koleksi" className="py-5 sm:py-7">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
             <SectionHeading
@@ -482,21 +494,9 @@ export default function App() {
           </div>
         </section>
 
-        {/* 4. Compact Mid Banner */}
+        {/* 5. Compact Mid Banner */}
         <MidEditorialBanner
           onJumpToBcSeries={() => handleSelectCategory('bc-series')}
-        />
-
-        {/* 5. Compact 3 Split-Color Promo Cards (full-size 50ml bottles only) */}
-        <PromoCardsRow
-          promos={promos}
-          onClaimPromo={handleClaimPromo}
-          onOpenSampleClaim={() => setSampleModalOpen(true)}
-          onJumpToCatalog={() => {
-            setShowAllCatalog(true);
-            const el = document.getElementById('koleksi');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          }}
         />
 
         {/* 6. Compact Interactive Scent Finder */}
