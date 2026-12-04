@@ -229,25 +229,30 @@ export function ScentDetailModal({
               {(() => {
                 const links = getProductMarketplaceLinks(product, storeSettings);
                 return (
-                  <div className="grid grid-cols-2 gap-2">
-                    <a
-                      href={links.shopee}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-10 px-3 rounded-xl border border-[#EE4D2D]/30 bg-[#FFF5F2] text-[#C8371A] text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[#EE4D2D] hover:text-white transition-colors"
-                    >
-                      <BagIcon className="w-3.5 h-3.5" />
-                      <span>Beli di Shopee</span>
-                    </a>
-                    <a
-                      href={links.tiktok}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-10 px-3 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-50)] text-[var(--color-ink-950)] text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[var(--color-ink-950)] hover:text-white transition-colors"
-                    >
-                      <TikTokIcon className="w-3.5 h-3.5" />
-                      <span>Beli di TikTok Shop</span>
-                    </a>
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-medium text-center text-[#15803D] leading-snug">
+                      Pesan via WhatsApp untuk harga paling hemat (harga di Shopee &amp; TikTok Shop dapat berbeda).
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <a
+                        href={links.shopee}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-10 px-3 rounded-xl border border-[#EE4D2D]/30 bg-[#FFF5F2] text-[#C8371A] text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[#EE4D2D] hover:text-white transition-colors"
+                      >
+                        <BagIcon className="w-3.5 h-3.5" />
+                        <span>Beli di Shopee</span>
+                      </a>
+                      <a
+                        href={links.tiktok}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-10 px-3 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-50)] text-[var(--color-ink-950)] text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[var(--color-ink-950)] hover:text-white transition-colors"
+                      >
+                        <TikTokIcon className="w-3.5 h-3.5" />
+                        <span>Beli di TikTok Shop</span>
+                      </a>
+                    </div>
                   </div>
                 );
               })()}
@@ -565,6 +570,9 @@ export function CartDrawer({
               <WhatsAppIcon className="w-5 h-5" />
               <span>Checkout via CS WhatsApp</span>
             </button>
+            <p className="text-[11px] font-medium text-center text-[#15803D] leading-snug px-1">
+              Pesan via WhatsApp untuk harga paling hemat (harga di Shopee &amp; TikTok Shop dapat berbeda).
+            </p>
 
             {(() => {
               const uniqueProducts = [];
