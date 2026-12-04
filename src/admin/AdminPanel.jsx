@@ -16,6 +16,8 @@ import {
   seedProductsToSupabase,
   loadOrders,
   updateOrderStatus,
+  loadSampleClaims,
+  updateSampleClaimStatus,
   loadFavoriteStats,
   clearFavoriteEvents,
 } from '../lib/storeRepository';
@@ -76,6 +78,7 @@ export default function AdminPanel() {
   const [settings, setSettings] = useState(null);
   const [promos, setPromos] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [sampleClaims, setSampleClaims] = useState([]);
   const [favoriteStats, setFavoriteStats] = useState({ totalLikes: 0, totalAddClicks: 0, ranking: [] });
 
   // Catalog filters & editor
@@ -93,9 +96,10 @@ export default function AdminPanel() {
   const refreshAll = async (token = session?.accessToken) => {
     setLoading(true);
     try {
-      const [storeRes, orderRes, favRes] = await Promise.all([
+      const [storeRes, orderRes, sampleRes, favRes] = await Promise.all([
         loadStoreData({ includeInactive: true, accessToken: token }),
         loadOrders(token),
+        loadSampleClaims(token),
         loadFavoriteStats(token),
       ]);
       setDataMode(storeRes.mode);
@@ -103,6 +107,7 @@ export default function AdminPanel() {
       setSettings(storeRes.settings);
       setPromos(storeRes.promos);
       setOrders(orderRes);
+      setSampleClaims(sampleRes);
       setFavoriteStats(favRes);
     } finally {
       setLoading(false);
@@ -111,11 +116,13 @@ export default function AdminPanel() {
 
   const refreshLiveAnalytics = async (token = session?.accessToken) => {
     try {
-      const [orderRes, favRes] = await Promise.all([
+      const [orderRes, sampleRes, favRes] = await Promise.all([
         loadOrders(token),
+        loadSampleClaims(token),
         loadFavoriteStats(token),
       ]);
       setOrders(orderRes);
+      setSampleClaims(sampleRes);
       setFavoriteStats(favRes);
     } catch {
       // silent background refresh
@@ -522,6 +529,7 @@ export default function AdminPanel() {
               { id: 'catalog', label: `Katalog Produk (${products.length})` },
               { id: 'promo', label: 'Promo & Pengaturan' },
               { id: 'orders', label: `Lead & Pesanan WA (${orders.length})` },
+              { id: 'samples', label: `Klaim Free Vial (${sampleClaims.length})` },
               { id: 'supabase', label: 'Dokploy Supabase' },
             ].map((tab) => (
               <button
@@ -1191,7 +1199,124 @@ export default function AdminPanel() {
           </div>
         )}
 
-        {/* TAB 5: DOKPLOY SUPABASE */}
+        {/* TAB 5: KLAIM FREE VIAL (CDP) */}
+        {activeTab === 'samples' && (
+          <div className="space-y-4">
+            <div className="rounded-2xl bg-white border border-[var(--color-border-subtle)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink-950)]">
+                  Data Klaim Free Vial 5ml (CDP)
+                </h2>
+                <p className="text-xs text-[var(--color-ink-600)] mt-0.5">
+                  Tersimpan di tabel terpisah <code>sample_claims</code> Supabase. Siap diexport ke CSV untuk tim marketing &amp; CS.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={sampleClaims.length === 0}
+                onClick={() => {
+                  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+                  const header = ['Nama Lengkap', 'No. Telepon', 'Sosmed', 'Varian', 'Status', 'Tanggal'].join(',');
+                  const rows = sampleClaims.map((c) =>
+                    [
+                      esc(c.full_name),
+                      esc(c.phone),
+                      esc(c.social_handle),
+                      esc(c.preferred_scent || 'Random (Sesuai Stok)'),
+                      esc(c.status || 'new'),
+                      esc(c.created_at ? new Date(c.created_at).toLocaleString('id-ID') : ''),
+                    ].join(',')
+                  );
+                  const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `scentplus-free-vial-cdp-${new Date().toISOString().slice(0, 10)}.csv`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="min-h-10 px-4 rounded-xl bg-[var(--color-ink-950)] text-white text-xs font-semibold hover:bg-[var(--color-accent-900)] disabled:opacity-40 transition-colors shrink-0"
+              >
+                Export CSV ({sampleClaims.length})
+              </button>
+            </div>
+
+            {sampleClaims.length === 0 ? (
+              <div className="rounded-2xl bg-white border border-[var(--color-border-subtle)] p-8 text-center">
+                <p className="text-sm font-bold text-[var(--color-ink-950)]">
+                  Belum ada data klaim Free Vial 5ml
+                </p>
+                <p className="text-xs text-[var(--color-ink-600)] mt-1">
+                  Data otomatis masuk ke sini setelah pengunjung mengisi form di kartu promo Gratis Vial 5ml.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {sampleClaims.map((claim) => {
+                  const cleanWa = String(claim.phone || '').replace(/[^\d]/g, '').replace(/^0/, '62');
+                  return (
+                    <div
+                      key={claim.id}
+                      className="rounded-2xl bg-white border border-[var(--color-border-subtle)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-bold text-[var(--color-ink-950)]">{claim.full_name}</span>
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--color-surface-100)] text-[var(--color-ink-700)]">
+                            {claim.social_handle}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[var(--color-ink-600)]">
+                          WA: <span className="font-semibold text-[var(--color-ink-900)]">{claim.phone}</span> &middot;{' '}
+                          {claim.created_at ? new Date(claim.created_at).toLocaleString('id-ID') : ''}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <select
+                          value={claim.status || 'new'}
+                          onChange={async (e) => {
+                            try {
+                              const next = await updateSampleClaimStatus(
+                                claim.id,
+                                e.target.value,
+                                sampleClaims,
+                                session?.accessToken
+                              );
+                              setSampleClaims(next);
+                              showToast('Status klaim diperbarui.');
+                            } catch (err) {
+                              showToast(err.message || 'Gagal mengubah status klaim.');
+                            }
+                          }}
+                          className="h-9 px-2.5 rounded-lg border border-[var(--color-border-subtle)] bg-white text-xs font-semibold text-[var(--color-ink-900)]"
+                        >
+                          <option value="new">Baru</option>
+                          <option value="verified">Terverifikasi WA</option>
+                          <option value="shipped">Sudah Dikirim</option>
+                          <option value="cancelled">Batal</option>
+                        </select>
+                        {cleanWa && (
+                          <a
+                            href={`https://wa.me/${cleanWa}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="h-9 px-3 rounded-lg bg-[#15803D] text-white text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-[#166534] transition-colors"
+                          >
+                            <WhatsAppIcon className="w-3.5 h-3.5" />
+                            <span>Chat WA</span>
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 6: DOKPLOY SUPABASE */}
         {activeTab === 'supabase' && (
           <div className="space-y-4">
             <div className="rounded-2xl bg-white border border-[var(--color-border-subtle)] p-5 sm:p-6 space-y-4">

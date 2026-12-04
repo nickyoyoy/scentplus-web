@@ -813,6 +813,48 @@ export async function recordSampleClaim({
   return claim;
 }
 
+export async function loadSampleClaims(accessToken = null) {
+  const localClaims = readLocal(STORAGE_KEYS.sampleClaims, []);
+  const sb = getSupabaseConfig();
+  if (!sb.enabled || !accessToken) return localClaims;
+
+  try {
+    const res = await adminFetch(
+      `${sb.url}/rest/v1/sample_claims?select=*&order=created_at.desc&limit=500`,
+      {},
+      accessToken
+    );
+    if (res.ok) {
+      const rows = await res.json();
+      if (Array.isArray(rows)) return rows;
+    }
+  } catch {
+    // fallback if sample_claims table hasn't been created yet
+  }
+  return localClaims;
+}
+
+export async function updateSampleClaimStatus(claimId, status, claims, accessToken = null) {
+  const next = claims.map((c) => (c.id === claimId ? { ...c, status } : c));
+  writeLocal(STORAGE_KEYS.sampleClaims, next, false);
+
+  const sb = getSupabaseConfig();
+  if (sb.enabled && accessToken && !String(claimId).startsWith('sample-')) {
+    const res = await adminFetch(
+      `${sb.url}/rest/v1/sample_claims?id=eq.${encodeURIComponent(claimId)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      },
+      accessToken
+    );
+    if (!res.ok) {
+      throw new Error(`Gagal mengubah status klaim: ${await res.text()}`);
+    }
+  }
+  return next;
+}
+
 async function compressImageForUpload(file, maxDim = 1000, quality = 0.85) {
   try {
     if (typeof document === 'undefined' || !file.type.startsWith('image/')) return file;
