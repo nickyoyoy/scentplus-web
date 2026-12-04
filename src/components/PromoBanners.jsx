@@ -53,7 +53,7 @@ export function MidEditorialBanner({ onJumpToBcSeries }) {
   );
 }
 
-export function PromoCardsRow({ promos: customPromos, onClaimPromo, onJumpToCatalog }) {
+export function PromoCardsRow({ promos: customPromos, onClaimPromo, onOpenSampleClaim, onJumpToCatalog }) {
   const waConsultUrl = `https://wa.me/${STORE_CONFIG.whatsappCsNumber}?text=${encodeURIComponent(
     'Halo CS Scentplus, apakah ada info promo terbaru yang sedang berlangsung?'
   )}`;
@@ -64,12 +64,12 @@ export function PromoCardsRow({ promos: customPromos, onClaimPromo, onJumpToCata
       topBg: 'bg-[#153E30]',
       topText: 'text-white',
       bottomBg: 'bg-[#EAF5F0]',
-      title: 'Promo Coming Soon',
-      description: 'Penawaran spesial untuk koleksi Best Seller akan segera hadir di sini.',
-      image: '/images/scentplus/STAYCATION%20PNG.png',
-      alt: 'Botol parfum Scentplus Staycation 50ml',
-      actionLabel: 'Lihat koleksi parfum',
-      actionType: 'catalog',
+      title: 'Gratis Vial 5ml',
+      description: 'Coba aroma favorit Scentplus ukuran 5ml gratis. Isi form singkat untuk klaim.',
+      image: '/images/scentplus/FIORE-SIGNATURE-5ml.jpg',
+      alt: 'Vial parfum Scentplus 5ml gratis',
+      actionLabel: 'Klaim Free Vial 5ml',
+      actionType: 'sample-claim',
     },
     {
       id: 'promo-coming-soon-2',
@@ -97,16 +97,22 @@ export function PromoCardsRow({ promos: customPromos, onClaimPromo, onJumpToCata
     },
   ];
 
-  const promos = (customPromos && customPromos.length > 0 ? customPromos : defaultPromos).map((p) => ({
-    ...p,
-    href: p.actionType === 'whatsapp' ? waConsultUrl : p.href,
-    onClick:
-      p.actionType === 'promo'
-        ? onClaimPromo
-        : p.actionType === 'whatsapp'
-        ? undefined
-        : onJumpToCatalog,
-  }));
+  const promos = (customPromos && customPromos.length > 0 ? customPromos : defaultPromos).map((p) => {
+    const isLegacyFirstCard = p.id === 'promo-coming-soon-1' && p.title === 'Promo Coming Soon';
+    const normalized = isLegacyFirstCard ? defaultPromos[0] : p;
+    return {
+      ...normalized,
+      href: normalized.actionType === 'whatsapp' ? waConsultUrl : normalized.href,
+      onClick:
+        normalized.actionType === 'sample-claim'
+          ? onOpenSampleClaim
+          : normalized.actionType === 'promo'
+          ? onClaimPromo
+          : normalized.actionType === 'whatsapp'
+          ? undefined
+          : onJumpToCatalog,
+    };
+  });
 
   return (
     <section id="promo" aria-label="Promo resmi Scentplus" className="py-4 sm:py-6">

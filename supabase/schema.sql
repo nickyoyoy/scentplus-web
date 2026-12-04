@@ -176,3 +176,35 @@ create policy "Admin update product images"
   to authenticated
   using (bucket_id = 'product-images');
 
+-- ==========================================
+-- 5. Tabel Klaim Free Vial 5ml (CDP Leads)
+-- ==========================================
+create table if not exists public.sample_claims (
+  id uuid default gen_random_uuid() primary key,
+  full_name text not null check (char_length(trim(full_name)) between 2 and 120),
+  phone text not null check (char_length(trim(phone)) between 8 and 25),
+  social_handle text not null check (char_length(trim(social_handle)) between 2 and 100),
+  preferred_scent text,
+  status text default 'new',
+  created_at timestamp with time zone default timezone('utc'::text, now())
+);
+
+grant insert on public.sample_claims to anon, authenticated;
+grant all on public.sample_claims to authenticated;
+
+alter table public.sample_claims enable row level security;
+
+drop policy if exists "Public insert sample claim" on public.sample_claims;
+create policy "Public insert sample claim"
+  on public.sample_claims for insert
+  to anon, authenticated
+  with check (true);
+
+drop policy if exists "Admin manage sample claims" on public.sample_claims;
+create policy "Admin manage sample claims"
+  on public.sample_claims for all
+  to authenticated
+  using (true)
+  with check (true);
+
+

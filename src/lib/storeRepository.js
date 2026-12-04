@@ -7,6 +7,7 @@ const STORAGE_KEYS = {
   promos: 'scentplus_admin_promos_v1',
   orders: 'scentplus_admin_orders_v1',
   favorites: 'scentplus_admin_favorites_v1',
+  sampleClaims: 'scentplus_sample_claims_v1',
   session: 'scentplus_admin_session_v1',
 };
 
@@ -45,12 +46,12 @@ export const DEFAULT_PROMOS = [
     topBg: 'bg-[#153E30]',
     topText: 'text-white',
     bottomBg: 'bg-[#EAF5F0]',
-    title: 'Promo Coming Soon',
-    description: 'Penawaran spesial untuk koleksi Best Seller akan segera hadir di sini.',
-    image: '/images/scentplus/STAYCATION%20PNG.png',
-    alt: 'Botol parfum Scentplus Staycation 50ml',
-    actionType: 'catalog', // 'catalog' | 'promo' | 'whatsapp'
-    actionLabel: 'Lihat koleksi parfum',
+    title: 'Gratis Vial 5ml',
+    description: 'Coba aroma favorit Scentplus ukuran 5ml gratis. Isi form singkat untuk klaim.',
+    image: '/images/scentplus/FIORE-SIGNATURE-5ml.jpg',
+    alt: 'Vial parfum Scentplus 5ml gratis',
+    actionType: 'sample-claim',
+    actionLabel: 'Klaim Free Vial 5ml',
   },
   {
     id: 'promo-coming-soon-2',
@@ -747,6 +748,69 @@ export async function updateOrderStatus(orderId, status, orders, accessToken = n
     }
   }
   return next;
+}
+
+export async function recordSampleClaim({
+  fullName,
+  phone,
+  socialHandle,
+  preferredScent = 'Rekomendasi Best Seller',
+}) {
+  const claim = {
+    id: `sample-${Date.now()}`,
+    full_name: fullName,
+    phone,
+    social_handle: socialHandle,
+    preferred_scent: preferredScent,
+    status: 'new',
+    created_at: new Date().toISOString(),
+  };
+
+  const existing = readLocal(STORAGE_KEYS.sampleClaims, []);
+  writeLocal(STORAGE_KEYS.sampleClaims, [claim, ...existing].slice(0, 500), false);
+
+  const sb = getSupabaseConfig();
+  if (sb.enabled) {
+    try {
+      const dbRow = {
+        full_name: claim.full_name,
+        phone: claim.phone,
+        social_handle: claim.social_handle,
+        preferred_scent: claim.preferred_scent,
+        status: claim.status,
+      };
+      const res = await fetch(`${sb.url}/rest/v1/sample_claims`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(dbRow),
+      });
+
+      // Fallback into orders table if sample_claims migration hasn't been run yet
+      if (!res.ok) {
+        await fetch(`${sb.url}/rest/v1/orders`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            order_code: `VIAL-${Math.floor(1000 + Math.random() * 9000)}`,
+            customer_name: claim.full_name,
+            customer_phone: claim.phone,
+            customer_address: `Sosmed: ${claim.social_handle}`,
+            customer_notes: `Klaim Free Vial 5ml | Aroma: ${claim.preferred_scent}`,
+            items: [{ name: 'Free Vial 5ml', size: '5ml', qty: 1, price: 0 }],
+            subtotal: 0,
+            discount: 0,
+            total: 0,
+            promo_code: 'FREE-VIAL-5ML',
+            status: 'free_sample_claim',
+          }),
+        });
+      }
+    } catch {
+      // Never block UI if remote logging fails
+    }
+  }
+
+  return claim;
 }
 
 async function compressImageForUpload(file, maxDim = 1000, quality = 0.85) {
