@@ -142,39 +142,39 @@ const DEFAULT_MARKETPLACE_URLS = {
     tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
   },
   'bc-505-bundle-best-seller': {
-    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=505%20Bundle',
+    shopee: 'https://shopee.co.id/product/710580275/45258202592',
     tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
   },
   'live-stream-black-catalog-bundle': {
-    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Black%20Catalog',
+    shopee: 'https://shopee.co.id/product/710580275/27036896883',
     tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
   },
   'pro-player-dominant-bundle': {
-    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Bundling',
+    shopee: 'https://shopee.co.id/product/710580275/25243058405',
     tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
   },
   'fiore-5ml-bundle-best-seller': {
-    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Fiore',
+    shopee: 'https://shopee.co.id/product/710580275/49371031873',
     tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
   },
   'best-seller-free-elite-35ml': {
-    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Elite%2035ml',
+    shopee: 'https://shopee.co.id/product/710580275/24943950925',
     tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
   },
   '925-muria-bundle': {
-    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Muria',
+    shopee: 'https://shopee.co.id/product/710580275/42137045213',
     tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
   },
   'buy-1-get-3-special-bundle': {
-    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Bundle',
+    shopee: 'https://shopee.co.id/product/710580275/44329739775',
     tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
   },
   '925-cultural-clashing-artisan': {
-    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Cultural%20Clashing',
+    shopee: 'https://shopee.co.id/product/710580275/41827473474',
     tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
   },
   'special-live-flash-hour-bundle': {
-    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Flash%20Hour',
+    shopee: 'https://shopee.co.id/product/710580275/24043465104',
     tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
   },
   'epic-deals-sew-elite-bundle': {
@@ -197,6 +197,12 @@ function resolveFreshImageUrl(url, variantSize = '') {
 
 export function normalizeProduct(raw, idx = 0) {
   const baseImage = resolveFreshImageUrl(raw.image || raw.image_url || '/images/scentplus/STAYCATION%20PNG.png');
+  const rawShopee = raw.shopeeUrl || raw.shopee_url || '';
+  const defaultShopee = DEFAULT_MARKETPLACE_URLS[raw.id]?.shopee || '';
+  const shopeeUrl =
+    rawShopee && !rawShopee.includes('/search?keyword=')
+      ? rawShopee
+      : defaultShopee || rawShopee;
   return {
     id: raw.id,
     name: raw.name || 'Produk Baru',
@@ -214,7 +220,7 @@ export function normalizeProduct(raw, idx = 0) {
       base: Array.isArray(raw.notes?.base) ? raw.notes.base : [],
     },
     image: baseImage,
-    shopeeUrl: raw.shopeeUrl || raw.shopee_url || DEFAULT_MARKETPLACE_URLS[raw.id]?.shopee || '',
+    shopeeUrl,
     tiktokUrl: raw.tiktokUrl || raw.tiktok_url || DEFAULT_MARKETPLACE_URLS[raw.id]?.tiktok || '',
     variants: Array.isArray(raw.variants) && raw.variants.length > 0
       ? raw.variants.map((v) => ({ ...v, image: resolveFreshImageUrl(v.image || baseImage, v.size) }))
