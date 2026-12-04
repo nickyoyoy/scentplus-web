@@ -478,7 +478,7 @@ export default function ProductEditorModal({ product, accessToken, onClose, onSa
                     <input
                       type="number"
                       min="0"
-                      step="1000"
+                      step="1"
                       value={variant.price}
                       onChange={(e) => updateVariant(idx, 'price', e.target.value)}
                       placeholder="219000"
