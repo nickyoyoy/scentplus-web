@@ -18,6 +18,12 @@ function ProductCard({
   const isEditorialPhoto = /\.(jpe?g|webp)$/i.test(activeImage);
   const isSoldOut = product.stockStatus === 'soldout';
   const isPreOrder = product.stockStatus === 'preorder';
+  const isBundle = product.category === 'bundling';
+  const originalPrice = Number(activeVariant.originalPrice) || 0;
+  const hasDiscount = originalPrice > activeVariant.price;
+  const discountPct = hasDiscount
+    ? Math.round(((originalPrice - activeVariant.price) / originalPrice) * 100)
+    : 0;
   const quantity = getCartQty(product.id, activeVariant.size);
 
   return (
@@ -54,8 +60,13 @@ function ProductCard({
 
           <div className="absolute top-2 left-2 flex flex-col items-start gap-1">
             <span className="px-2 py-0.5 rounded-md bg-white/95 border border-[var(--color-border-subtle)] text-[11px] font-semibold text-[var(--color-ink-700)]">
-              {product.gender}
+              {isBundle ? 'Bundling' : product.gender}
             </span>
+            {hasDiscount && (
+              <span className="px-2 py-0.5 rounded-md bg-[#B9382C] text-white text-[10px] font-bold">
+                Hemat {discountPct}%
+              </span>
+            )}
             {isSoldOut && (
               <span className="px-2 py-0.5 rounded-md bg-[#9B1C1C] text-white text-[10px] font-bold">
                 Habis
@@ -128,9 +139,16 @@ function ProductCard({
         </div>
 
         {/* Price */}
-        <p className="mt-2 sm:mt-2.5 text-sm sm:text-base font-extrabold text-[var(--color-ink-950)] tabular-nums">
-          {formatRupiah(activeVariant.price)}
-        </p>
+        <div className="mt-2 sm:mt-2.5 flex items-baseline flex-wrap gap-1.5">
+          <p className="text-sm sm:text-base font-extrabold text-[var(--color-ink-950)] tabular-nums">
+            {formatRupiah(activeVariant.price)}
+          </p>
+          {hasDiscount && (
+            <p className="text-[11px] sm:text-xs font-medium text-[var(--color-ink-600)] line-through tabular-nums">
+              {formatRupiah(originalPrice)}
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Add to Cart / Active Stepper */}

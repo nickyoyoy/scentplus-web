@@ -138,6 +138,7 @@ export default function ProductEditorModal({ product, accessToken, onClose, onSa
       variants: form.variants.map((v) => ({
         size: v.size.trim(),
         price: Number(v.price) || 0,
+        ...(Number(v.originalPrice) > 0 ? { originalPrice: Number(v.originalPrice) } : {}),
         image: (v.image || '').trim() || form.image.trim(),
       })),
       sections: product?.sections || ['featured'],

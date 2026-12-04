@@ -22,6 +22,11 @@ const CATEGORY_STYLES = {
     halo: 'bg-[#E6D7BA]/65',
     badge: 'text-[#5A4520]',
   },
+  bundling: {
+    bg: 'from-[#FBEFEF] to-[#FFF7F5]',
+    halo: 'bg-[#F5C6C6]/65',
+    badge: 'text-[#9B1C1C]',
+  },
 };
 
 export default function CategorySection({
@@ -52,7 +57,7 @@ export default function CategorySection({
           </button>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
           {categories.map((cat, idx) => {
             const isSelected = activeCategory === cat.id;
             const count = categoryCounts[cat.id] || 0;

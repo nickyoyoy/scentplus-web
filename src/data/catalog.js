@@ -29,6 +29,13 @@ export const CATEGORIES = [
     image: img('BC/925 BC 50ml.png'),
     alt: 'Botol parfum Scentplus 925 BC Series',
   },
+  {
+    id: 'bundling',
+    name: 'Paket Bundling',
+    subtitle: 'Lebih hemat paket 2 botol',
+    image: img('DUO-ELITE-BUNDLE.jpg'),
+    alt: 'Paket Bundling Scentplus Duo Elite',
+  },
 ];
 
 export const PRODUCTS = [
@@ -319,5 +326,30 @@ export const PRODUCTS = [
       { size: '100ml', price: 197000, image: img('ELITE-100ml-v2.png') },
     ],
     sections: ['featured', 'recommended'],
+  },
+  {
+    id: 'duo-elite-bundle',
+    name: 'DUO ELITE Paket 2 Botol',
+    line: 'Paket Bundling',
+    gender: 'Pria',
+    category: 'bundling',
+    scentFamily: 'Dominant Wild + Elite Extrait',
+    occasion: 'Harian, Malam Hari & Kado Spesial',
+    longevity: '10 - 12 Jam',
+    sillage: 'Very Strong',
+    description:
+      'Paket hemat 2 botol paling laris: perpaduan Dominant Wild (woody spice & dark amber) dengan Elite Extrait de Parfum (bold aromatic & amber spice).',
+    notes: {
+      top: ['Black Pepper', 'Bergamot', 'Spiced Citrus'],
+      middle: ['Smoky Woods', 'Leather Accord', 'Aromatic Sage'],
+      base: ['Dark Amber', 'Oud', 'Tonka Bean'],
+    },
+    image: img('DUO-ELITE-BUNDLE.jpg'),
+    variants: [
+      { size: 'DW 50ml + Elite 35ml', price: 259000, originalPrice: 303000, image: img('DUO-ELITE-BUNDLE.jpg') },
+      { size: 'DW 50ml + Elite 50ml', price: 279000, originalPrice: 332000, image: img('DUO-ELITE-BUNDLE.jpg') },
+      { size: 'DW 100ml + Elite 50ml', price: 369000, originalPrice: 442000, image: img('DUO-ELITE-BUNDLE.jpg') },
+    ],
+    sections: ['featured', 'best-seller'],
   },
 ];

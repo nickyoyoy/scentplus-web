@@ -33,6 +33,7 @@ export const AVAILABLE_BOTTLE_IMAGES = [
   { label: 'Elite 35ml', url: '/images/scentplus/ELITE-35ml.png' },
   { label: 'Elite 50ml', url: '/images/scentplus/ELITE-50ml-v2.png' },
   { label: 'Elite 100ml', url: '/images/scentplus/ELITE-100ml-v2.png' },
+  { label: 'DUO ELITE Bundle (Editorial)', url: '/images/scentplus/DUO-ELITE-BUNDLE.jpg' },
 ];
 
 export const DEFAULT_PROMOS = [
@@ -131,6 +132,10 @@ const DEFAULT_MARKETPLACE_URLS = {
   },
   elite: {
     shopee: 'https://shopee.co.id/product/710580275/29906440662',
+    tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
+  },
+  'duo-elite-bundle': {
+    shopee: 'https://shopee.co.id/product/710580275/56869436728',
     tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
   },
 };
