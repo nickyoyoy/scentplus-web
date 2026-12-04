@@ -161,6 +161,26 @@ const DEFAULT_MARKETPLACE_URLS = {
     shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Elite%2035ml',
     tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
   },
+  '925-muria-bundle': {
+    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Muria',
+    tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
+  },
+  'buy-1-get-3-special-bundle': {
+    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Bundle',
+    tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
+  },
+  '925-cultural-clashing-artisan': {
+    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Cultural%20Clashing',
+    tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
+  },
+  'special-live-flash-hour-bundle': {
+    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Flash%20Hour',
+    tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
+  },
+  'epic-deals-sew-elite-bundle': {
+    shopee: 'https://shopee.co.id/product/710580275/28717189997',
+    tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
+  },
 };
 
 function resolveFreshImageUrl(url, variantSize = '') {
