@@ -45,6 +45,14 @@ export default function SampleClaimModal({
       return;
     }
 
+    const waNumber = storeSettings?.whatsappCsNumber || STORE_CONFIG.whatsappCsNumber;
+    const waConfirmUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
+      `Halo CS SCENTPLUS, saya ingin klaim Free Vial 5ml:\n• Nama: ${cleanName}\n• No. HP: ${cleanPhone}\n• Sosmed: ${cleanSocial}\n• Vial 5ml: Random sesuai stok`
+    )}`;
+
+    // Open WhatsApp synchronously inside user gesture so mobile browsers don't block it
+    window.open(waConfirmUrl, '_blank', 'noopener,noreferrer');
+
     setSubmitting(true);
     try {
       const saved = await recordSampleClaim({
@@ -57,7 +65,7 @@ export default function SampleClaimModal({
       setFullName('');
       setPhone('');
       setSocialHandle('');
-      onSuccessToast?.('Data klaim Free Vial 5ml berhasil dikirim!');
+      onSuccessToast?.('Data tercatat! Mengarahkan ke CS WhatsApp...');
     } catch {
       setError('Terjadi kendala saat menyimpan data. Silakan coba lagi.');
     } finally {
