@@ -11,6 +11,7 @@ export default function SampleClaimModal({
 }) {
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [socialPlatform, setSocialPlatform] = useState('');
   const [socialHandle, setSocialHandle] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -40,14 +41,20 @@ export default function SampleClaimModal({
       setError('Mohon isi nomor telepon / WhatsApp yang aktif.');
       return;
     }
+    if (!socialPlatform) {
+      setError('Pilih salah satu platform sosmed (TikTok, Instagram, atau Facebook).');
+      return;
+    }
     if (cleanSocial.length < 2) {
-      setError('Mohon isi nama atau username media sosial kamu.');
+      setError('Mohon isi username media sosial kamu.');
       return;
     }
 
+    const formattedSocial = `${socialPlatform}: ${cleanSocial}`;
+
     const waNumber = storeSettings?.whatsappCsNumber || STORE_CONFIG.whatsappCsNumber;
     const waConfirmUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-      `Halo CS SCENTPLUS, saya ingin klaim Free Vial 5ml:\n• Nama: ${cleanName}\n• No. HP: ${cleanPhone}\n• Sosmed: ${cleanSocial}\n• Vial 5ml: Random sesuai stok`
+      `Halo CS SCENTPLUS, saya ingin klaim Free Vial 5ml:\n• Nama: ${cleanName}\n• No. HP: ${cleanPhone}\n• Sosmed: ${formattedSocial}\n• Vial 5ml: Random sesuai stok`
     )}`;
 
     // Open WhatsApp synchronously inside user gesture so mobile browsers don't block it
@@ -58,12 +65,13 @@ export default function SampleClaimModal({
       const saved = await recordSampleClaim({
         fullName: cleanName,
         phone: cleanPhone,
-        socialHandle: cleanSocial,
+        socialHandle: formattedSocial,
         preferredScent: 'Random (Sesuai Stok)',
       });
       setSubmittedData(saved);
       setFullName('');
       setPhone('');
+      setSocialPlatform('');
       setSocialHandle('');
       onSuccessToast?.('Data tercatat! Mengarahkan ke CS WhatsApp...');
     } catch {
@@ -193,15 +201,35 @@ export default function SampleClaimModal({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[var(--color-ink-900)] mb-1">
-                  Nama / Username Sosmed <span className="text-red-600">*</span>
+                <label className="block text-xs font-semibold text-[var(--color-ink-900)] mb-1.5">
+                  Username Sosmed (Pilih 1 platform) <span className="text-red-600">*</span>
                 </label>
+                <div className="grid grid-cols-3 gap-2 mb-2" role="group" aria-label="Pilih platform media sosial">
+                  {['TikTok', 'Instagram', 'Facebook'].map((platform) => {
+                    const active = socialPlatform === platform;
+                    return (
+                      <button
+                        key={platform}
+                        type="button"
+                        onClick={() => setSocialPlatform(platform)}
+                        aria-pressed={active}
+                        className={`h-9 rounded-lg text-xs font-semibold border transition-colors ${
+                          active
+                            ? 'bg-[var(--color-ink-950)] text-white border-[var(--color-ink-950)]'
+                            : 'bg-[var(--color-surface-50)] text-[var(--color-ink-700)] border-[var(--color-border-subtle)] hover:border-[var(--color-ink-950)]'
+                        }`}
+                      >
+                        {platform}
+                      </button>
+                    );
+                  })}
+                </div>
                 <input
                   type="text"
                   required
                   value={socialHandle}
                   onChange={(e) => setSocialHandle(e.target.value)}
-                  placeholder="@username (Instagram / TikTok)"
+                  placeholder={socialPlatform ? `@username ${socialPlatform}` : '@username (pilih platform di atas)'}
                   className="w-full h-11 px-3.5 rounded-xl border border-[var(--color-border-subtle)] text-sm text-[var(--color-ink-950)] focus:outline-none focus:border-[var(--color-ink-950)]"
                 />
               </div>
