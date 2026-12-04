@@ -141,6 +141,26 @@ const DEFAULT_MARKETPLACE_URLS = {
     shopee: 'https://shopee.co.id/product/710580275/56869436728',
     tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
   },
+  'bc-505-bundle-best-seller': {
+    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=505%20Bundle',
+    tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
+  },
+  'live-stream-black-catalog-bundle': {
+    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Black%20Catalog',
+    tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
+  },
+  'pro-player-dominant-bundle': {
+    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Bundling',
+    tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
+  },
+  'fiore-5ml-bundle-best-seller': {
+    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Fiore',
+    tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
+  },
+  'best-seller-free-elite-35ml': {
+    shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Elite%2035ml',
+    tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
+  },
 };
 
 function resolveFreshImageUrl(url, variantSize = '') {
