@@ -137,6 +137,18 @@ const DEFAULT_MARKETPLACE_URLS = {
     shopee: 'https://shopee.co.id/product/710580275/29906440662',
     tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
   },
+  '925-muria': {
+    shopee: 'https://shopee.co.id/product/710580275/56622179515',
+    tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
+  },
+  '925-mantradhara': {
+    shopee: 'https://shopee.co.id/product/710580275/40936656670',
+    tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
+  },
+  'fiore-the-lantis': {
+    shopee: 'https://shopee.co.id/product/710580275/58018272409',
+    tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
+  },
   'duo-elite-bundle': {
     shopee: 'https://shopee.co.id/product/710580275/56869436728',
     tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
