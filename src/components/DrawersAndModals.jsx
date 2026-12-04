@@ -23,7 +23,7 @@ function getDefaultMarketplaceLinks(storeSettings = STORE_CONFIG) {
   const shopee = list.find((m) => /shopee/i.test(m.name))?.url || 'https://s.shopee.co.id/AUw0MvQC3N';
   const tiktok =
     list.find((m) => /tiktok/i.test(m.name))?.url ||
-    'https://www.tiktok.com/@scentplus?_r=1&_t=ZS-9BrTnS1EKKi';
+    'https://vt.tiktok.com/ZSsb5F985/?page=Mall';
   return { shopee, tiktok };
 }
 

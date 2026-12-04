@@ -87,51 +87,51 @@ export function getSupabaseConfig() {
 const DEFAULT_MARKETPLACE_URLS = {
   'dominant-wild': {
     shopee: 'https://shopee.co.id/product/710580275/24007478614',
-    tiktok: 'https://www.tiktok.com/view/product/1738452462331725000',
+    tiktok: 'https://vt.tokopedia.com/t/ZS95hHEPsxSTa-NVmPV/',
   },
   staycation: {
     shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Staycation',
-    tiktok: '',
+    tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
   },
   '925-signature': {
     shopee: 'https://shopee.co.id/product/710580275/26929431160',
-    tiktok: 'https://www.tiktok.com/view/product/1731004385608041672',
+    tiktok: 'https://vt.tokopedia.com/t/ZS95h9FuJSwkR-MUr0T/',
   },
   dominant: {
-    shopee: 'https://shopee.co.id/product/710580275/23213321408',
-    tiktok: 'https://www.tiktok.com/view/product/1731289749643429064',
+    shopee: 'https://shopee.co.id/product/710580275/24007478614',
+    tiktok: 'https://vt.tokopedia.com/t/ZS95hHEPsxSTa-NVmPV/',
   },
   'side-effect': {
     shopee: 'https://shopee.co.id/product/710580275/23033696379',
-    tiktok: 'https://www.tiktok.com/view/product/1731813744615654600',
+    tiktok: 'https://vt.tokopedia.com/t/ZS95h9HJSQqvX-w6h23/',
   },
   'bc-925': {
     shopee: 'https://shopee.co.id/product/710580275/55054902755',
-    tiktok: 'https://www.tiktok.com/view/product/1734083566050313416',
+    tiktok: 'https://vt.tokopedia.com/t/ZS95h9XdfbJVJ-WeBgG/',
   },
   'bc-505': {
     shopee: 'https://shopee.co.id/product/710580275/26094106118',
-    tiktok: 'https://www.tiktok.com/view/product/1734083693829981384',
+    tiktok: 'https://vt.tokopedia.com/t/ZS95h9q24s5Gy-KRwvw/',
   },
   'bc-love': {
     shopee: 'https://shopee.co.id/product/710580275/29994112323',
-    tiktok: 'https://www.tiktok.com/view/product/1734090676749698248',
+    tiktok: 'https://vt.tokopedia.com/t/ZS95h9sShDqcd-TGccC/',
   },
   'bc-place': {
     shopee: 'https://shopee.co.id/product/710580275/50354902853',
-    tiktok: 'https://www.tiktok.com/view/product/1734090482444960968',
+    tiktok: 'https://vt.tokopedia.com/t/ZS95h9GN77go9-G1J1Q/',
   },
   'bc-wg': {
     shopee: 'https://shopee.co.id/product/710580275/49804927294',
-    tiktok: 'https://www.tiktok.com/view/product/1734083704545969352',
+    tiktok: 'https://vt.tokopedia.com/t/ZS95h9Ww98Toj-edsoR/',
   },
   'mr-crush-special-edition': {
     shopee: 'https://shopee.co.id/shop/710580275/search?keyword=Mr%20Crush',
-    tiktok: '',
+    tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
   },
   elite: {
     shopee: 'https://shopee.co.id/product/710580275/29906440662',
-    tiktok: 'https://www.tiktok.com/view/product/1731289766265128136',
+    tiktok: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall',
   },
 };
 

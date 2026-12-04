@@ -30,7 +30,7 @@ export const STORE_CONFIG = {
   freeShippingThreshold: 250000,
   marketplaces: [
     { name: 'Shopee Official', url: 'https://s.shopee.co.id/AUw0MvQC3N' },
-    { name: 'TikTok Shop', url: 'https://www.tiktok.com/@scentplus?_r=1&_t=ZS-9BrTnS1EKKi' },
+    { name: 'TikTok Shop', url: 'https://vt.tiktok.com/ZSsb5F985/?page=Mall' },
   ],
 };
 
