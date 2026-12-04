@@ -65,7 +65,7 @@ export function PromoCardsRow({ promos: customPromos, onClaimPromo, onOpenSample
       topText: 'text-white',
       bottomBg: 'bg-[#EAF5F0]',
       title: 'Gratis Vial 5ml',
-      description: 'Coba aroma favorit Scentplus ukuran 5ml gratis. Isi form singkat untuk klaim.',
+      description: 'Dapatkan sampel parfum 5ml gratis (varian random). Isi data singkat untuk klaim.',
       image: '/images/scentplus/FIORE-SIGNATURE-5ml.jpg',
       alt: 'Vial parfum Scentplus 5ml gratis',
       actionLabel: 'Klaim Free Vial 5ml',
