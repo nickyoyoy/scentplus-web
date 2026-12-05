@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { PRODUCTS } from '../data/catalog';
 import { formatRupiah } from '../config/store';
 import { PlusIcon, ArrowRightIcon } from './Icons';
+import { useEditorialPhoto } from '../lib/useEditorialPhoto';
 
 const QUIZ_OPTIONS = {
   aroma: [
@@ -257,7 +258,7 @@ function ScentFinderCard({ product, onAdd, onInspect }) {
   const [selectedIndex, setSelectedIndex] = useState(product.variants.length - 1);
   const activeVariant = product.variants[selectedIndex] || product.variants[0];
   const activeImage = activeVariant.image || product.image;
-  const isEditorialPhoto = /\.(jpe?g|webp)$/i.test(activeImage);
+  const { isEditorial: isEditorialPhoto, onLoad: onImageLoad } = useEditorialPhoto(activeImage);
 
   return (
     <div className="rounded-2xl bg-white border border-[var(--color-border-subtle)] p-4 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-shadow">
@@ -271,6 +272,7 @@ function ScentFinderCard({ product, onAdd, onInspect }) {
             src={activeImage}
             alt={`${product.name} ${activeVariant.size}`}
             loading="lazy"
+            onLoad={onImageLoad}
             className={
               isEditorialPhoto
                 ? 'absolute inset-0 w-full h-full object-cover object-center'

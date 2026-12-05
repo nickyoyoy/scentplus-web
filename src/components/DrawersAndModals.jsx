@@ -17,6 +17,7 @@ import {
   buildWhatsAppCheckoutUrl,
 } from '../config/store';
 import { recordCheckoutLead } from '../lib/storeRepository';
+import { useEditorialPhoto } from '../lib/useEditorialPhoto';
 
 function getDefaultMarketplaceLinks(storeSettings = STORE_CONFIG) {
   const list = storeSettings?.marketplaces || STORE_CONFIG.marketplaces || [];
@@ -33,6 +34,26 @@ function getProductMarketplaceLinks(product, storeSettings = STORE_CONFIG) {
     shopee: (product?.shopeeUrl || '').trim() || fallback.shopee,
     tiktok: (product?.tiktokUrl || '').trim() || fallback.tiktok,
   };
+}
+
+function ModalProductImage({ src, alt }) {
+  const { isEditorial, onLoad } = useEditorialPhoto(src);
+  return (
+    <div
+      className={`aspect-square rounded-2xl bg-[var(--color-surface-50)] overflow-hidden flex items-center justify-center ${
+        isEditorial ? 'p-0' : 'p-5'
+      }`}
+    >
+      <img
+        src={src}
+        alt={alt}
+        width="240"
+        height="240"
+        onLoad={onLoad}
+        className={`w-full h-full ${isEditorial ? 'object-cover' : 'object-contain'}`}
+      />
+    </div>
+  );
 }
 
 function useEscapeToClose(isOpen, onClose) {
@@ -106,25 +127,10 @@ export function ScentDetailModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-6">
           <div className="sm:col-span-5">
-            {(() => {
-              const modalImage = selectedVariant.image || product.image;
-              const isEditorial = /\.(jpe?g|webp)$/i.test(modalImage);
-              return (
-                <div
-                  className={`aspect-square rounded-2xl bg-[var(--color-surface-50)] overflow-hidden flex items-center justify-center ${
-                    isEditorial ? 'p-0' : 'p-5'
-                  }`}
-                >
-                  <img
-                    src={modalImage}
-                    alt={`${product.name} ${selectedVariant.size}`}
-                    width="240"
-                    height="240"
-                    className={`w-full h-full ${isEditorial ? 'object-cover' : 'object-contain'}`}
-                  />
-                </div>
-              );
-            })()}
+            <ModalProductImage
+              src={selectedVariant.image || product.image}
+              alt={`${product.name} ${selectedVariant.size}`}
+            />
           </div>
 
           <div className="sm:col-span-7 flex flex-col justify-between space-y-4">

@@ -1,6 +1,7 @@
 import React, { useState, memo } from 'react';
 import { HeartIcon, PlusIcon, MinusIcon } from './Icons';
 import { formatRupiah } from '../config/store';
+import { useEditorialPhoto } from '../lib/useEditorialPhoto';
 
 function ProductCard({
   product,
@@ -18,7 +19,7 @@ function ProductCard({
   const safeIndex = Math.min(selectedIndex, Math.max(0, product.variants.length - 1));
   const activeVariant = product.variants[safeIndex] || product.variants[0];
   const activeImage = activeVariant.image || product.image;
-  const isEditorialPhoto = /\.(jpe?g|webp)$/i.test(activeImage);
+  const { isEditorial: isEditorialPhoto, onLoad: onImageLoad } = useEditorialPhoto(activeImage);
   const isSoldOut = product.stockStatus === 'soldout';
   const isPreOrder = product.stockStatus === 'preorder';
   const isBundle = product.category === 'bundling';
@@ -59,6 +60,7 @@ function ProductCard({
               alt={`${product.name} ${activeVariant.size}`}
               loading="lazy"
               decoding="async"
+              onLoad={onImageLoad}
               className={
                 isEditorialPhoto
                   ? 'w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.04]'
