@@ -340,7 +340,7 @@ export default function HeroSection({
                   Coba Aroma SCENTPLUS Gratis Ukuran 5ml
                 </h1>
                 <p className="text-sm sm:text-base text-[var(--color-ink-700)] max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                  Isi form singkat (Nama Lengkap, No. WhatsApp &amp; 1 Akun Sosmed) untuk klaim Free Vial 5ml varian random sesuai stok, langsung terhubung ke CS WhatsApp resmi.
+                  Klik tombol di bawah untuk klaim Free Vial 5ml varian random sesuai stok. Chat WhatsApp CS resmi akan langsung terbuka.
                 </p>
                 <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
                   <button

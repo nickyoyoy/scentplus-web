@@ -16,7 +16,6 @@ import {
   InfoModal,
 } from './components/DrawersAndModals';
 import Footer from './components/Footer';
-import SampleClaimModal from './components/SampleClaimModal';
 import { ArrowRightIcon, BagIcon } from './components/Icons';
 import { CATEGORIES } from './data/catalog';
 import { STORE_CONFIG, formatRupiah } from './config/store';
@@ -82,7 +81,12 @@ export default function App() {
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [infoTopic, setInfoTopic] = useState(null);
   const [inspected, setInspected] = useState(null);
-  const [sampleModalOpen, setSampleModalOpen] = useState(false);
+  // Klaim Free Vial 5ml langsung ke CS WhatsApp (tanpa form)
+  const openSampleClaimWhatsApp = () => {
+    const waNumber = storeSettings?.whatsappCsNumber || STORE_CONFIG.whatsappCsNumber;
+    const message = `Halo CS SCENTPLUS, saya ingin klaim Free Vial 5ml:\n• Vial 5ml: Random sesuai stok`;
+    window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+  };
   const [promoApplied, setPromoApplied] = useState(false);
   const [toast, setToast] = useState('');
 
@@ -366,7 +370,7 @@ export default function App() {
           onAddFeatured={handleAddToCart}
           onDecreaseFeatured={handleDecreaseCart}
           onInspectProduct={handleInspectProduct}
-          onOpenSampleClaim={() => setSampleModalOpen(true)}
+          onOpenSampleClaim={openSampleClaimWhatsApp}
         />
 
         {/* 2. Animated Motion Categories Row */}
@@ -387,7 +391,7 @@ export default function App() {
         <PromoCardsRow
           promos={promos}
           onClaimPromo={handleClaimPromo}
-          onOpenSampleClaim={() => setSampleModalOpen(true)}
+          onOpenSampleClaim={openSampleClaimWhatsApp}
           onJumpToCatalog={() => {
             setShowAllCatalog(true);
             const el = document.getElementById('koleksi');
@@ -547,16 +551,8 @@ export default function App() {
 
       <InfoModal topic={infoTopic} onClose={() => setInfoTopic(null)} />
 
-      <SampleClaimModal
-        isOpen={sampleModalOpen}
-        onClose={() => setSampleModalOpen(false)}
-        products={products}
-        storeSettings={storeSettings}
-        onSuccessToast={showToast}
-      />
-
       {/* Mobile Sticky Floating Cart Bar (Android & iOS thumb-friendly) */}
-      {cartCount > 0 && !cartOpen && !wishlistOpen && !inspected && !infoTopic && !sampleModalOpen && (
+      {cartCount > 0 && !cartOpen && !wishlistOpen && !inspected && !infoTopic && (
         <div
           className="fixed inset-x-4 z-40 lg:hidden"
           style={{ bottom: 'max(0.875rem, env(safe-area-inset-bottom))' }}
