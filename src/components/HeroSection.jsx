@@ -248,7 +248,7 @@ export default function HeroSection({
         >
           {/* Top Status & Slide Switcher Row */}
           <div className="relative z-30 flex items-center justify-between gap-2 px-5 sm:px-7 lg:px-9 pt-5 sm:pt-6 flex-wrap">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-white text-xs font-bold text-[var(--color-ink-950)] shadow-2xs">
+            <div className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-white text-xs font-bold text-[var(--color-ink-950)] shadow-2xs">
               <span
                 className="w-2 h-2 rounded-full bg-[var(--color-accent-900)]"
                 aria-hidden="true"
@@ -262,7 +262,7 @@ export default function HeroSection({
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:justify-end">
               {selectedItem && activeSlide === 0 && (
                 <button
                   type="button"
@@ -275,7 +275,7 @@ export default function HeroSection({
               )}
 
               <div
-                className="inline-flex items-center p-1 rounded-full bg-white/90 border border-white shadow-2xs"
+                className="flex flex-1 sm:flex-none items-center p-1 rounded-full bg-white/90 border border-white shadow-2xs"
                 role="tablist"
                 aria-label="Slide Banner Utama"
               >
@@ -284,7 +284,7 @@ export default function HeroSection({
                   role="tab"
                   aria-selected={activeSlide === 0}
                   onClick={() => setActiveSlide(0)}
-                  className={`px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold transition-colors ${
+                  className={`flex-1 sm:flex-none min-h-9 px-3 py-1 rounded-full text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-900)] focus-visible:ring-offset-1 ${
                     activeSlide === 0
                       ? 'bg-[var(--color-ink-950)] text-white'
                       : 'text-[var(--color-ink-700)] hover:text-[var(--color-ink-950)]'
@@ -300,7 +300,7 @@ export default function HeroSection({
                     setSelectedId(null);
                     setActiveSlide(1);
                   }}
-                  className={`px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold transition-colors ${
+                  className={`flex-1 sm:flex-none min-h-9 px-3 py-1 rounded-full text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-900)] focus-visible:ring-offset-1 ${
                     activeSlide === 1
                       ? 'bg-[#153E30] text-white'
                       : 'text-[var(--color-ink-700)] hover:text-[var(--color-ink-950)]'
@@ -315,7 +315,7 @@ export default function HeroSection({
           {/* Dynamic Oversized Display Wordmark */}
           <div
             aria-hidden="true"
-            className="pointer-events-none select-none absolute inset-x-0 top-12 sm:top-10 flex justify-center overflow-hidden"
+            className="pointer-events-none select-none absolute inset-x-0 top-20 sm:top-10 flex justify-center overflow-hidden"
             style={{
               transform: `translate3d(${pointer.x * -14}px, ${pointer.y * -6}px, 0)`,
               transition: 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
@@ -481,6 +481,12 @@ export default function HeroSection({
               );
             })}
           </div>
+
+          {/* MOBILE: scroll hint so shoppers know all bottles are swipeable */}
+          <p className="md:hidden relative z-10 px-6 pt-2 flex items-center justify-end gap-1 text-[11px] font-semibold text-[var(--color-ink-700)]">
+            <span>Geser untuk lihat semua botol</span>
+            <ArrowRightIcon className="w-3 h-3" />
+          </p>
 
           {/* MOBILE: Staggered Abstract Cluster (Scrollable 2-row wave) */}
           <div
@@ -675,10 +681,10 @@ export default function HeroSection({
                     Klik salah satu dari {lineup.length} botol parfum di atas untuk membuka detail karakter aroma &amp; pesan cepat 50ml.
                   </p>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0 w-full sm:w-auto">
                   <a
                     href="#koleksi"
-                    className="inline-flex items-center gap-2 min-h-10 pl-4 pr-1.5 py-1 rounded-full bg-[var(--color-ink-950)] text-white text-xs sm:text-sm font-semibold hover:bg-[var(--color-accent-900)] transition-colors"
+                    className="inline-flex items-center justify-between sm:justify-start gap-2 min-h-11 sm:min-h-10 pl-5 sm:pl-4 pr-1.5 py-1 rounded-full bg-[var(--color-ink-950)] text-white text-sm font-semibold whitespace-nowrap hover:bg-[var(--color-accent-900)] transition-colors"
                   >
                     <span>Belanja Sekarang</span>
                     <span className="w-7 h-7 rounded-full bg-white text-[var(--color-ink-950)] flex items-center justify-center">
@@ -687,7 +693,7 @@ export default function HeroSection({
                   </a>
                   <a
                     href="#scent-finder"
-                    className="inline-flex items-center justify-center min-h-10 px-4 rounded-full bg-white border border-[var(--color-border-subtle)] text-xs sm:text-sm font-semibold text-[var(--color-ink-950)] hover:border-[var(--color-ink-950)] transition-colors"
+                    className="inline-flex items-center justify-center min-h-11 sm:min-h-10 px-4 rounded-full bg-white border border-[var(--color-border-subtle)] text-sm font-semibold whitespace-nowrap text-[var(--color-ink-950)] hover:border-[var(--color-ink-950)] transition-colors"
                   >
                     Scent Finder
                   </a>

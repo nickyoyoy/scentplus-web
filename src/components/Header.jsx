@@ -48,7 +48,7 @@ export default function Header({
 
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Row: Search, Centered Wordmark, Actions */}
-        <div className="flex items-center justify-between gap-3 h-16 md:h-[72px]">
+        <div className="grid grid-cols-[auto_1fr_auto] lg:flex lg:justify-between items-center gap-2 sm:gap-3 h-16 md:h-[72px]">
           {/* Mobile Menu Trigger (Labeled) */}
           <div className="flex items-center lg:hidden">
             <button
@@ -56,10 +56,11 @@ export default function Header({
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
               aria-controls="navigasi-mobile"
-              className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-xl border border-[var(--color-border-subtle)] text-sm font-semibold text-[var(--color-ink-950)] hover:bg-[var(--color-surface-100)] transition-colors"
+              aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
+              className="inline-flex items-center justify-center gap-1.5 min-w-11 min-h-11 px-2.5 min-[400px]:px-3 rounded-xl border border-[var(--color-border-subtle)] text-sm font-semibold text-[var(--color-ink-950)] hover:bg-[var(--color-surface-100)] transition-colors"
             >
               {mobileMenuOpen ? <CloseIcon className="w-4 h-4" /> : <MenuIcon className="w-4 h-4" />}
-              <span>Menu</span>
+              <span className="hidden min-[400px]:inline">Menu</span>
             </button>
           </div>
 
@@ -99,20 +100,20 @@ export default function Header({
               onResetFilters();
               setMobileMenuOpen(false);
             }}
-            className="inline-flex items-center gap-2 sm:gap-2.5 font-[family-name:var(--font-display)] text-2xl sm:text-[26px] font-extrabold tracking-tight text-[var(--color-ink-950)] hover:text-[var(--color-accent-900)] transition-colors group"
+            className="justify-self-center min-w-0 inline-flex items-center gap-1.5 sm:gap-2.5 whitespace-nowrap font-[family-name:var(--font-display)] text-xl sm:text-[26px] font-extrabold tracking-tight text-[var(--color-ink-950)] hover:text-[var(--color-accent-900)] transition-colors group"
           >
             <img
               src="/images/scentplus-logo-dark.png"
               alt="Logo Emblem Scentplus"
               width="32"
               height="32"
-              className="w-7 h-7 sm:w-8 sm:h-8 object-contain transition-transform duration-300 group-hover:scale-110"
+              className="w-6 h-6 sm:w-8 sm:h-8 shrink-0 object-contain transition-transform duration-300 group-hover:scale-110"
             />
             <span>SCENTPLUS</span>
           </a>
 
           {/* Right Utility Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <div className="flex items-center gap-0.5 sm:gap-2.5">
             <button
               type="button"
               onClick={onOpenWishlist}
@@ -170,7 +171,7 @@ export default function Header({
               autoComplete="off"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Cari Dominant Wild, Staycation, oud..."
+              placeholder="Cari parfum atau aroma..."
               className="w-full h-11 pl-10 pr-10 rounded-full bg-[var(--color-surface-50)] border border-[var(--color-border-subtle)] text-sm text-[var(--color-ink-950)] placeholder:text-[var(--color-ink-600)] focus:bg-white focus:border-[var(--color-ink-950)]"
             />
             {searchQuery && (
