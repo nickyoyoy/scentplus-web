@@ -526,6 +526,9 @@ export default function HeroSection({
                         alt={`Botol parfum Scentplus ${item.product.name} 50ml`}
                         width="110"
                         height="130"
+                        loading={idx >= 6 ? 'lazy' : 'eager'}
+                        decoding="async"
+                        fetchPriority={idx < 4 ? 'high' : 'auto'}
                         style={{
                           transform: isSelected
                             ? 'rotate(0deg)'
