@@ -552,7 +552,7 @@ export default function App() {
       <InfoModal topic={infoTopic} onClose={() => setInfoTopic(null)} />
 
       {/* Mobile Sticky Floating Cart Bar (Android & iOS thumb-friendly) */}
-      {cartCount > 0 && !cartOpen && !wishlistOpen && !inspected && !infoTopic && (
+      {cartCount > 0 && !cartOpen && !wishlistOpen && !inspected && !infoTopic && !sampleModalOpen && (
         <div
           className="fixed inset-x-4 z-40 lg:hidden"
           style={{ bottom: 'max(0.875rem, env(safe-area-inset-bottom))' }}

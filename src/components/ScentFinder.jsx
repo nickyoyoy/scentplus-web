@@ -62,7 +62,8 @@ export default function ScentFinder({ products = PRODUCTS, onAdd, onInspect }) {
   const [environment, setEnvironment] = useState('ac-indoor');
 
   const recommendations = useMemo(() => {
-    const scored = products.map((product) => {
+    const singleProducts = products.filter((p) => p.category !== 'bundling');
+    const scored = singleProducts.map((product) => {
       let score = 0;
       const fam = product.scentFamily.toLowerCase();
       const occ = product.occasion.toLowerCase();
@@ -129,7 +130,7 @@ export default function ScentFinder({ products = PRODUCTS, onAdd, onInspect }) {
   return (
     <section id="scent-finder" className="py-6 sm:py-8">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-[24px] sm:rounded-[28px] border border-[var(--color-border-subtle)] bg-[var(--color-surface-50)] p-6 sm:p-8">
+        <div className="rounded-[24px] sm:rounded-[28px] border border-[var(--color-border-subtle)] bg-[var(--color-surface-50)] p-4 sm:p-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
             {/* Left Quiz Controls: Aroma & Activity Focused */}
             <div className="lg:col-span-6 space-y-5">

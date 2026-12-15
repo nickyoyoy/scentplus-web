@@ -23,7 +23,7 @@ function ProductCard({
   const isSoldOut = product.stockStatus === 'soldout';
   const isPreOrder = product.stockStatus === 'preorder';
   const isBundle = product.category === 'bundling';
-  const maxVisibleVariants = 4;
+  const maxVisibleVariants = isBundle ? 3 : 4;
   const hasExtraVariants = product.variants.length > maxVisibleVariants;
   const visibleVariants =
     hasExtraVariants && !showAllVariants
@@ -69,12 +69,12 @@ function ProductCard({
             />
           </button>
 
-          <div className="absolute top-2 left-2 flex flex-col items-start gap-1">
-            <span className="px-2 py-0.5 rounded-md bg-white/95 border border-[var(--color-border-subtle)] text-[11px] font-semibold text-[var(--color-ink-700)]">
+          <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 flex flex-col items-start gap-1">
+            <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-white/95 border border-[var(--color-border-subtle)] text-[10px] sm:text-[11px] font-semibold text-[var(--color-ink-700)]">
               {isBundle ? 'Bundling' : product.gender}
             </span>
             {hasDiscount && (
-              <span className="px-2 py-0.5 rounded-md bg-[#B9382C] text-white text-[10px] font-bold">
+              <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-[#B9382C] text-white text-[10px] font-bold">
                 Hemat {discountPct}%
               </span>
             )}

@@ -57,11 +57,13 @@ export default function CategorySection({
           </button>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           {categories.map((cat, idx) => {
             const isSelected = activeCategory === cat.id;
             const count = categoryCounts[cat.id] || 0;
             const style = CATEGORY_STYLES[cat.id] || CATEGORY_STYLES.flagship;
+            const isOddLastOnMobile =
+              categories.length % 2 === 1 && idx === categories.length - 1;
 
             return (
               <button
@@ -69,7 +71,9 @@ export default function CategorySection({
                 type="button"
                 onClick={() => onSelectCategory(cat.id)}
                 aria-pressed={isSelected}
-                className={`group relative overflow-hidden rounded-[22px] p-4 sm:p-5 text-left transition-all duration-300 border-2 bg-gradient-to-br ${style.bg} ${
+                className={`group relative overflow-hidden rounded-[22px] p-3.5 sm:p-5 text-left transition-all duration-300 border-2 bg-gradient-to-br ${style.bg} ${
+                  isOddLastOnMobile ? 'col-span-2 md:col-span-1' : ''
+                } ${
                   isSelected
                     ? 'border-[var(--color-ink-950)] shadow-[0_14px_28px_rgba(17,19,21,0.12)] -translate-y-1'
                     : 'border-transparent hover:border-black/15 hover:shadow-[0_12px_24px_rgba(17,19,21,0.08)] hover:-translate-y-1'
