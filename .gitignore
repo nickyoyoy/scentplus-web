@@ -24,7 +24,8 @@ pnpm-debug.log*
 .vercel
 .agents
 .gemini
-scripts/
+scripts/*
+!scripts/prerender-seo.mjs
 
 # Editor & OS files
 .DS_Store

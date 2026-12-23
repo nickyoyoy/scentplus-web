@@ -25,6 +25,24 @@ const WISHLIST_STORAGE_KEY = 'scentplus_user_wishlist_v1';
 
 const AdminPanel = lazy(() => import('./admin/AdminPanel'));
 
+const DEFAULT_PAGE_TITLE = 'SCENTPLUS Official Store - Extrait de Parfum & Koleksi Aroma Khas';
+
+function parseStorefrontRoute() {
+  if (typeof window === 'undefined') return { productId: null, categoryId: null };
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const prodMatch = /^\/produk\/([^/]+)$/.exec(path);
+  if (prodMatch) {
+    return { productId: decodeURIComponent(prodMatch[1]), categoryId: null };
+  }
+  const catMatch = /^\/koleksi\/([^/]+)$/.exec(path);
+  if (catMatch) {
+    const rawCat = decodeURIComponent(catMatch[1]);
+    const valid = CATEGORIES.some((c) => c.id === rawCat);
+    return { productId: null, categoryId: valid ? rawCat : null };
+  }
+  return { productId: null, categoryId: null };
+}
+
 function checkIsAdminRoute() {
   if (typeof window === 'undefined') return false;
   return (
@@ -74,13 +92,19 @@ export default function App() {
     }
   });
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState('all');
+  const [activeCategory, setActiveCategory] = useState(() => parseStorefrontRoute().categoryId || 'all');
   const [showAllCatalog, setShowAllCatalog] = useState(false);
 
   const [cartOpen, setCartOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [infoTopic, setInfoTopic] = useState(null);
-  const [inspected, setInspected] = useState(null);
+  const [inspected, setInspected] = useState(() => {
+    const { productId } = parseStorefrontRoute();
+    if (!productId) return null;
+    const found = initialCache.products.find((p) => p.id === productId);
+    if (!found) return null;
+    return { product: found, variant: found.variants[found.variants.length - 1] };
+  });
   // Klaim Free Vial 5ml langsung ke CS WhatsApp (tanpa form)
   const openSampleClaimWhatsApp = () => {
     const waNumber = storeSettings?.whatsappCsNumber || STORE_CONFIG.whatsappCsNumber;
@@ -113,13 +137,52 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const onPopState = () => setIsAdminRoute(checkIsAdminRoute());
-    window.addEventListener('popstate', onPopState);
-    window.addEventListener('hashchange', onPopState);
-    return () => {
-      window.removeEventListener('popstate', onPopState);
-      window.removeEventListener('hashchange', onPopState);
+    const syncRouteFromUrl = () => {
+      setIsAdminRoute(checkIsAdminRoute());
+      if (checkIsAdminRoute()) return;
+      const { productId, categoryId } = parseStorefrontRoute();
+      if (productId) {
+        const found = products.find((p) => p.id === productId);
+        if (found) {
+          setInspected({ product: found, variant: found.variants[found.variants.length - 1] });
+          return;
+        }
+      }
+      setInspected(null);
+      setActiveCategory(categoryId || 'all');
     };
+    window.addEventListener('popstate', syncRouteFromUrl);
+    window.addEventListener('hashchange', syncRouteFromUrl);
+    return () => {
+      window.removeEventListener('popstate', syncRouteFromUrl);
+      window.removeEventListener('hashchange', syncRouteFromUrl);
+    };
+  }, [products]);
+
+  useEffect(() => {
+    if (isAdminRoute) return;
+    if (inspected?.product) {
+      document.title = `${inspected.product.name} ${inspected.product.line} — SCENTPLUS Official`;
+      return;
+    }
+    if (activeCategory !== 'all') {
+      const cat = CATEGORIES.find((c) => c.id === activeCategory);
+      if (cat) {
+        document.title = `Koleksi ${cat.name} — Extrait de Parfum SCENTPLUS Official`;
+        return;
+      }
+    }
+    document.title = DEFAULT_PAGE_TITLE;
+  }, [isAdminRoute, inspected, activeCategory]);
+
+  useEffect(() => {
+    const { categoryId } = parseStorefrontRoute();
+    if (!categoryId) return;
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById('koleksi');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 150);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const handleExitAdmin = () => {
@@ -181,7 +244,19 @@ export default function App() {
       product,
       variant: variant || product.variants[product.variants.length - 1],
     });
+    const nextPath = `/produk/${encodeURIComponent(product.id)}`;
+    if (typeof window !== 'undefined' && window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
   }, []);
+
+  const handleCloseInspect = useCallback(() => {
+    setInspected(null);
+    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/produk/')) {
+      const backPath = activeCategory !== 'all' ? `/koleksi/${encodeURIComponent(activeCategory)}` : '/';
+      window.history.pushState({}, '', backPath);
+    }
+  }, [activeCategory]);
 
   const handleToggleWishlist = useCallback(
     (productId) => {
@@ -203,8 +278,15 @@ export default function App() {
   );
 
   const handleSelectCategory = (categoryId) => {
-    setActiveCategory((prev) => (prev === categoryId ? 'all' : categoryId));
+    const nextCategory = activeCategory === categoryId ? 'all' : categoryId;
+    setActiveCategory(nextCategory);
     setSearchQuery('');
+    if (typeof window !== 'undefined' && !checkIsAdminRoute()) {
+      const nextPath = nextCategory === 'all' ? '/' : `/koleksi/${encodeURIComponent(nextCategory)}`;
+      if (window.location.pathname !== nextPath) {
+        window.history.pushState({}, '', nextPath);
+      }
+    }
     const el = document.getElementById('koleksi');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
@@ -213,6 +295,9 @@ export default function App() {
     setActiveCategory('all');
     setSearchQuery('');
     setShowAllCatalog(false);
+    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/koleksi/')) {
+      window.history.pushState({}, '', '/');
+    }
   };
 
   const handleClaimPromo = () => {
@@ -524,7 +609,7 @@ export default function App() {
         product={inspected?.product}
         initialVariant={inspected?.variant}
         storeSettings={storeSettings}
-        onClose={() => setInspected(null)}
+        onClose={handleCloseInspect}
         onAdd={handleAddToCart}
       />
 

@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://scentplusofficial.com/sitemap.xml
+Sitemap: https://www.scentplusofficial.com/sitemap.xml
