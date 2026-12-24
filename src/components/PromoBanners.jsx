@@ -53,10 +53,16 @@ export function MidEditorialBanner({ onJumpToBcSeries }) {
   );
 }
 
-export function PromoCardsRow({ promos: customPromos, onClaimPromo, onOpenSampleClaim, onJumpToCatalog }) {
-  const waConsultUrl = `https://wa.me/${STORE_CONFIG.whatsappCsNumber}?text=${encodeURIComponent(
-    'Halo CS Scentplus, apakah ada info promo terbaru yang sedang berlangsung?'
-  )}`;
+export function PromoCardsRow({
+  promos: customPromos,
+  whatsappCsNumber,
+  onClaimPromo,
+  onOpenSampleClaim,
+  onJumpToCatalog,
+}) {
+  const waNumber = whatsappCsNumber || STORE_CONFIG.whatsappCsNumber;
+  const buildWaUrl = (text) =>
+    `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
 
   const defaultPromos = [
     {
@@ -65,10 +71,11 @@ export function PromoCardsRow({ promos: customPromos, onClaimPromo, onOpenSample
       topText: 'text-white',
       bottomBg: 'bg-[#EAF5F0]',
       title: 'Gratis Vial 5ml',
-      description: 'Dapatkan sampel parfum 5ml gratis (varian random). Isi data singkat untuk klaim.',
-      image: '/images/scentplus/FIORE-SIGNATURE-5ml.jpg',
-      alt: 'Vial parfum Scentplus 5ml gratis',
-      actionLabel: 'Klaim Free Vial 5ml',
+      description:
+        'Coba aroma SCENTPLUS gratis ukuran 5ml (varian random). Langsung klik untuk klaim lewat CS WhatsApp resmi.',
+      image: '/images/promos/gratis-vial-5ml.jpg',
+      alt: 'Sampel gratis vial parfum Scentplus 5ml',
+      actionLabel: 'Klaim Free Vial 5ml via CS WhatsApp',
       actionType: 'sample-claim',
     },
     {
@@ -76,46 +83,65 @@ export function PromoCardsRow({ promos: customPromos, onClaimPromo, onOpenSample
       topBg: 'bg-[#B9382C]',
       topText: 'text-white',
       bottomBg: 'bg-[#FBEFEF]',
-      title: 'Promo Coming Soon',
-      description: 'Nantikan promo eksklusif seri Black Catalog & edisi terbatas Scentplus.',
-      image: '/images/scentplus/BC/505%20BC%2050ml.png',
-      alt: 'Botol parfum Scentplus 505 BC 50ml',
-      actionLabel: 'Lihat koleksi parfum',
-      actionType: 'catalog',
+      title: 'Konsultasi Aroma Gratis',
+      description:
+        'Bingung pilih wangi untuk kerja, harian, atau kado? Ceritakan seleramu, CS WhatsApp kami siap bantu pilihkan.',
+      image: '/images/promos/konsultasi-aroma.jpg',
+      alt: 'Konsultasi aroma gratis SCENTPLUS 925 Signature dan Fiore Signature',
+      actionLabel: 'Konsultasi aroma gratis ke CS WhatsApp',
+      actionType: 'whatsapp',
+      waMessage:
+        'Halo CS SCENTPLUS, saya ingin konsultasi rekomendasi aroma parfum yang cocok untuk saya.',
     },
     {
       id: 'promo-coming-soon-3',
       topBg: 'bg-[#EBC254]',
       topText: 'text-[#1C1917]',
       bottomBg: 'bg-[#FCF7E8]',
-      title: 'Promo Coming Soon',
-      description: 'Butuh info promo atau rekomendasi aroma? Langsung chat CS WhatsApp resmi.',
-      image: '/images/scentplus/BC/PLACE%20BC%2050ml.png',
-      alt: 'Botol parfum Scentplus PLACE BC 50ml',
-      actionLabel: 'Tanya promo ke CS WhatsApp',
+      title: 'Pesan Lebih Hemat via CS',
+      description:
+        'Pesan langsung lewat CS WhatsApp resmi tanpa biaya admin tambahan—respons cepat, ramah & 100% original.',
+      image: '/images/promos/pesan-hemat-cs.jpg',
+      alt: 'Pesan hemat langsung ke CS WhatsApp SCENTPLUS Side Effect Wild',
+      actionLabel: 'Pesan hemat langsung ke CS WhatsApp',
       actionType: 'whatsapp',
+      waMessage:
+        'Halo CS SCENTPLUS, saya ingin tanya harga & pesan parfum langsung lewat CS resmi.',
     },
   ];
 
-  const promos = (customPromos && customPromos.length > 0 ? customPromos : defaultPromos).map((p) => {
-    const isLegacyFirstCard = p.id === 'promo-coming-soon-1' && p.title === 'Promo Coming Soon';
-    const normalized = isLegacyFirstCard ? defaultPromos[0] : p;
+  const defaultById = Object.fromEntries(defaultPromos.map((d) => [d.id, d]));
+
+  const promos = (customPromos && customPromos.length > 0 ? customPromos : defaultPromos).map((p, idx) => {
+    const isLegacyPlaceholder =
+      p.title === 'Promo Coming Soon' ||
+      (p.id === 'promo-coming-soon-1' &&
+        (p.description?.includes('Isi data singkat') ||
+          p.image === '/images/scentplus/FIORE-SIGNATURE-5ml.jpg'));
+    const normalized = isLegacyPlaceholder ? defaultById[p.id] || defaultPromos[idx] || p : p;
+    const defaultWaMsg =
+      normalized.waMessage ||
+      defaultById[normalized.id]?.waMessage ||
+      'Halo CS Scentplus, saya ingin tanya info promo & rekomendasi aroma parfum.';
+    const href = normalized.actionType === 'whatsapp' ? buildWaUrl(defaultWaMsg) : normalized.href;
+    const handleCardAction =
+      normalized.actionType === 'sample-claim'
+        ? onOpenSampleClaim
+        : normalized.actionType === 'promo'
+        ? onClaimPromo
+        : normalized.actionType === 'whatsapp'
+        ? () => window.open(href, '_blank', 'noopener,noreferrer')
+        : onJumpToCatalog;
+
     return {
       ...normalized,
-      href: normalized.actionType === 'whatsapp' ? waConsultUrl : normalized.href,
-      onClick:
-        normalized.actionType === 'sample-claim'
-          ? onOpenSampleClaim
-          : normalized.actionType === 'promo'
-          ? onClaimPromo
-          : normalized.actionType === 'whatsapp'
-          ? undefined
-          : onJumpToCatalog,
+      href,
+      onClick: handleCardAction,
     };
   });
 
   return (
-    <section id="promo" aria-label="Promo resmi Scentplus" className="py-4 sm:py-6">
+    <section id="promo" aria-label="Layanan & promo resmi Scentplus" className="py-4 sm:py-6">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {promos.map((promo) => (
@@ -133,18 +159,31 @@ export function PromoCardsRow({ promos: customPromos, onClaimPromo, onOpenSample
                 </h3>
               </div>
 
-              {/* Compact Bottle Stage (full-size 50ml, fixed compact height) */}
+              {/* Compact Visual Stage */}
               <div className="-mt-9 px-5">
-                <div className="rounded-2xl bg-white h-36 flex items-center justify-center p-3 shadow-xs">
-                  <img
-                    src={promo.image}
-                    alt={promo.alt}
-                    width="140"
-                    height="140"
-                    loading="lazy"
-                    className="h-full w-auto object-contain"
-                  />
-                </div>
+                {promo.image?.includes('/images/promos/') ? (
+                  <div className="rounded-2xl bg-white h-44 sm:h-40 overflow-hidden shadow-xs border border-white/80">
+                    <img
+                      src={promo.image}
+                      alt={promo.alt}
+                      width="480"
+                      height="270"
+                      loading="lazy"
+                      className="w-full h-full object-cover object-center"
+                    />
+                  </div>
+                ) : (
+                  <div className="rounded-2xl bg-white h-40 flex items-center justify-center p-3 shadow-xs">
+                    <img
+                      src={promo.image}
+                      alt={promo.alt}
+                      width="140"
+                      height="140"
+                      loading="lazy"
+                      className="h-full w-auto object-contain"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Bottom Copy & Action */}
@@ -157,6 +196,7 @@ export function PromoCardsRow({ promos: customPromos, onClaimPromo, onOpenSample
                     href={promo.href}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
                     aria-label={promo.actionLabel}
                     className="w-11 h-11 rounded-full bg-[var(--color-ink-950)] text-white flex items-center justify-center shrink-0 hover:bg-[var(--color-accent-900)] transition-colors"
                   >
@@ -165,7 +205,10 @@ export function PromoCardsRow({ promos: customPromos, onClaimPromo, onOpenSample
                 ) : (
                   <button
                     type="button"
-                    onClick={promo.onClick}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      promo.onClick?.();
+                    }}
                     aria-label={promo.actionLabel}
                     className="w-11 h-11 rounded-full bg-[var(--color-ink-950)] text-white flex items-center justify-center shrink-0 hover:bg-[var(--color-accent-900)] transition-colors"
                   >

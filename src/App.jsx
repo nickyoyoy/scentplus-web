@@ -22,6 +22,7 @@ import { STORE_CONFIG, formatRupiah } from './config/store';
 import { getCachedStoreData, loadStoreData, recordFavoriteEvent } from './lib/storeRepository';
 
 const WISHLIST_STORAGE_KEY = 'scentplus_user_wishlist_v1';
+const CART_STORAGE_KEY = 'scentplus_user_cart_v1';
 
 const AdminPanel = lazy(() => import('./admin/AdminPanel'));
 
@@ -81,7 +82,15 @@ export default function App() {
   const [promos, setPromos] = useState(initialCache.promos);
   const [storeSettings, setStoreSettings] = useState(initialCache.settings);
 
-  const [cart, setCart] = useState({});
+  const [cart, setCart] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem(CART_STORAGE_KEY);
+      const parsed = saved ? JSON.parse(saved) : {};
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  });
   const [wishlist, setWishlist] = useState(() => {
     try {
       const saved = window.localStorage.getItem(WISHLIST_STORAGE_KEY);
@@ -230,6 +239,14 @@ export default function App() {
       return next;
     });
   }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // ignore storage errors
+    }
+  }, [cart]);
 
   useEffect(() => {
     try {
@@ -412,6 +429,13 @@ export default function App() {
     [filteredCatalog]
   );
 
+  const isFiltering = Boolean(deferredSearchQuery.trim()) || activeCategory !== 'all';
+  const visibleBundlingCatalog = useMemo(
+    () => (showAllCatalog || isFiltering ? bundlingCatalog : bundlingCatalog.slice(0, 4)),
+    [bundlingCatalog, showAllCatalog, isFiltering]
+  );
+  const hiddenBundleCount = Math.max(0, bundlingCatalog.length - visibleBundlingCatalog.length);
+
   if (isAdminRoute) {
     return (
       <Suspense
@@ -472,9 +496,10 @@ export default function App() {
           }}
         />
 
-        {/* 3. Promo Cards Row (Gratis Vial 5ml placed above catalog for high visibility) */}
+        {/* 3. Promo Cards Row (Gratis Vial 5ml & CS WA trust cards above catalog) */}
         <PromoCardsRow
           promos={promos}
+          whatsappCsNumber={storeSettings?.whatsappCsNumber}
           onClaimPromo={handleClaimPromo}
           onOpenSampleClaim={openSampleClaimWhatsApp}
           onJumpToCatalog={() => {
@@ -564,7 +589,7 @@ export default function App() {
                       </div>
                     )}
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
-                      {bundlingCatalog.map((product) => (
+                      {visibleBundlingCatalog.map((product) => (
                         <ProductCard
                           key={product.id}
                           product={product}
@@ -577,6 +602,18 @@ export default function App() {
                         />
                       ))}
                     </div>
+                    {hiddenBundleCount > 0 && (
+                      <div className="mt-5 flex justify-center">
+                        <button
+                          type="button"
+                          onClick={() => setShowAllCatalog(true)}
+                          className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full border border-[var(--color-border-strong)] bg-white text-sm font-semibold text-[var(--color-ink-950)] hover:border-[var(--color-ink-950)] hover:bg-[var(--color-surface-50)] transition-colors"
+                        >
+                          <span>Lihat Semua {bundlingCatalog.length} Paket Bundling (+{hiddenBundleCount})</span>
+                          <ArrowRightIcon className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -637,7 +674,7 @@ export default function App() {
       <InfoModal topic={infoTopic} onClose={() => setInfoTopic(null)} />
 
       {/* Mobile Sticky Floating Cart Bar (Android & iOS thumb-friendly) */}
-      {cartCount > 0 && !cartOpen && !wishlistOpen && !inspected && !infoTopic && !sampleModalOpen && (
+      {cartCount > 0 && !cartOpen && !wishlistOpen && !inspected && !infoTopic && (
         <div
           className="fixed inset-x-4 z-40 lg:hidden"
           style={{ bottom: 'max(0.875rem, env(safe-area-inset-bottom))' }}
