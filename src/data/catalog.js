@@ -395,7 +395,7 @@ export const PRODUCTS = [
     image: img('FIORE-THE-LANTIS-50ml.jpg'),
     variants: [
       { size: '5ml (Fiore Signature)', price: 48000, originalPrice: 120000, image: img('FIORE-SIGNATURE-5ml.jpg') },
-      { size: '50ml (Fiore Signature)', price: 205000, originalPrice: 575000, image: img('FIORE-SIGNATURE-50ml.jpg') },
+      { size: '50ml (Fiore Signature)', price: 205000, originalPrice: 575000, image: img('FIORE-SIGNATURE-50ml.png') },
       { size: '50ml (The Lantis)', price: 252000, originalPrice: 669000, image: img('FIORE-THE-LANTIS-50ml.jpg') },
     ],
     sections: ['featured', 'best-seller'],

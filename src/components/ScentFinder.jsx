@@ -24,7 +24,7 @@ const QUIZ_OPTIONS = {
     {
       id: 'floral-soft',
       title: 'Floral Mewah',
-      desc: 'Rose, pear & soft musk',
+      desc: 'Rose, freesia, orange blossom & musk',
     },
   ],
   activity: [
@@ -81,17 +81,26 @@ export default function ScentFinder({ products = PRODUCTS, onAdd, onInspect }) {
         if (fam.includes('clean') || fam.includes('fresh') || fam.includes('ozonic')) score += 4;
         if (notes.includes('bergamot') || notes.includes('tea') || notes.includes('salt') || notes.includes('sage')) score += 2;
       } else if (aroma === 'sweet-vanilla') {
-        if (product.id === 'staycation' || product.id === 'side-effect' || product.id === 'bc-wg') score += 8;
-        if (fam.includes('sweet') || fam.includes('vanilla') || fam.includes('boozy') || fam.includes('gourmand')) score += 4;
-        if (notes.includes('vanilla') || notes.includes('praline') || notes.includes('rum') || notes.includes('cinnamon')) score += 2;
+        if (product.id === 'staycation' || product.id === 'side-effect' || product.id === 'bc-wg' || product.id === 'fiore-the-lantis') score += 8;
+        if (fam.includes('sweet') || fam.includes('vanilla') || fam.includes('boozy') || fam.includes('gourmand') || fam.includes('amber')) score += 4;
+        if (notes.includes('vanilla') || notes.includes('praline') || notes.includes('rum') || notes.includes('cinnamon') || notes.includes('brown sugar')) score += 2;
       } else if (aroma === 'woody-oud') {
         if (product.id === 'dominant-wild' || product.id === 'dominant' || product.id === 'bc-505') score += 8;
         if (fam.includes('woody') || fam.includes('leather') || fam.includes('oud') || fam.includes('wild')) score += 4;
         if (notes.includes('oud') || notes.includes('leather') || notes.includes('saffron') || notes.includes('smoky') || notes.includes('pepper')) score += 2;
       } else if (aroma === 'floral-soft') {
-        if (product.id === 'bc-love' || product.id === 'staycation' || product.id === 'bc-place') score += 8;
-        if (fam.includes('floral') || fam.includes('sweet')) score += 4;
-        if (notes.includes('rose') || notes.includes('jasmine') || notes.includes('pear') || notes.includes('musk')) score += 2;
+        if (product.id === 'bc-love' || product.id === 'fiore-the-lantis' || product.id === 'staycation') score += 8;
+        if (fam.includes('floral') || fam.includes('fruity') || fam.includes('sweet')) score += 4;
+        if (
+          notes.includes('rose') ||
+          notes.includes('jasmine') ||
+          notes.includes('pear') ||
+          notes.includes('musk') ||
+          notes.includes('freesia') ||
+          notes.includes('gardenia') ||
+          notes.includes('orange blossom') ||
+          notes.includes('apricot')
+        ) score += 2;
       }
 
       // 2. Match Daily Activity
@@ -100,13 +109,13 @@ export default function ScentFinder({ products = PRODUCTS, onAdd, onInspect }) {
         if (product.id === '925-signature' || product.id === 'bc-925' || product.id === 'bc-place') score += 2;
       } else if (activity === 'date-night') {
         if (occ.includes('date') || occ.includes('kencan') || occ.includes('liburan')) score += 4;
-        if (product.id === 'staycation' || product.id === 'side-effect' || product.id === 'bc-love') score += 2;
+        if (product.id === 'staycation' || product.id === 'side-effect' || product.id === 'bc-love' || product.id === 'fiore-the-lantis') score += 2;
       } else if (activity === 'formal-event') {
-        if (occ.includes('formal') || occ.includes('malam') || occ.includes('eksklusif') || occ.includes('khusus')) score += 4;
+        if (occ.includes('formal') || occ.includes('malam') || occ.includes('eksklusif') || occ.includes('khusus') || occ.includes('spesial')) score += 4;
         if (product.id === 'dominant-wild' || product.id === 'dominant' || product.id === 'bc-wg' || product.id === 'bc-505') score += 2;
       } else if (activity === 'casual-travel') {
         if (occ.includes('travelling') || occ.includes('harian') || occ.includes('outdoor')) score += 4;
-        if (product.id === 'bc-place' || product.id === 'staycation' || product.id === '925-signature') score += 2;
+        if (product.id === 'bc-place' || product.id === 'staycation' || product.id === '925-signature' || product.id === 'fiore-the-lantis') score += 2;
       }
 
       // 3. Match Environment
@@ -168,7 +177,7 @@ export default function ScentFinder({ products = PRODUCTS, onAdd, onInspect }) {
                         {opt.title}
                       </p>
                       <p
-                        className={`text-[11px] mt-0.5 line-clamp-1 ${
+                        className={`text-[11px] mt-0.5 line-clamp-2 leading-snug ${
                           aroma === opt.id ? 'text-white/75' : 'text-[var(--color-ink-600)]'
                         }`}
                       >
@@ -201,7 +210,7 @@ export default function ScentFinder({ products = PRODUCTS, onAdd, onInspect }) {
                         {opt.title}
                       </p>
                       <p
-                        className={`text-[11px] mt-0.5 line-clamp-1 ${
+                        className={`text-[11px] mt-0.5 line-clamp-2 leading-snug ${
                           activity === opt.id ? 'text-white/75' : 'text-[var(--color-ink-600)]'
                         }`}
                       >
@@ -256,7 +265,13 @@ export default function ScentFinder({ products = PRODUCTS, onAdd, onInspect }) {
 }
 
 function ScentFinderCard({ product, onAdd, onInspect }) {
-  const [selectedIndex, setSelectedIndex] = useState(product.variants.length - 1);
+  const defaultIdx = (() => {
+    const fioreIdx = product.variants.findIndex((v) =>
+      /50ml.*fiore signature/i.test(v.size)
+    );
+    return fioreIdx >= 0 ? fioreIdx : product.variants.length - 1;
+  })();
+  const [selectedIndex, setSelectedIndex] = useState(defaultIdx);
   const activeVariant = product.variants[selectedIndex] || product.variants[0];
   const activeImage = activeVariant.image || product.image;
   const { isEditorial: isEditorialPhoto, onLoad: onImageLoad } = useEditorialPhoto(activeImage);
@@ -291,7 +306,7 @@ function ScentFinderCard({ product, onAdd, onInspect }) {
           {product.description}
         </p>
 
-        <div className="mt-2.5 flex flex-wrap gap-1" role="group" aria-label={`Pilih ukuran ${product.name}`}>
+        <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={`Pilih ukuran ${product.name}`}>
           {product.variants.map((variant, idx) => {
             const isSelected = idx === selectedIndex;
             return (
@@ -300,7 +315,7 @@ function ScentFinderCard({ product, onAdd, onInspect }) {
                 type="button"
                 onClick={() => setSelectedIndex(idx)}
                 aria-pressed={isSelected}
-                className={`min-h-7 px-2 rounded-md text-[11px] font-semibold transition-colors border ${
+                className={`min-h-9 sm:min-h-8 px-2.5 rounded-lg text-xs sm:text-[11px] font-semibold transition-colors border ${
                   isSelected
                     ? 'bg-[var(--color-ink-950)] text-white border-[var(--color-ink-950)]'
                     : 'bg-[var(--color-surface-50)] text-[var(--color-ink-700)] border-[var(--color-border-subtle)] hover:border-[var(--color-ink-950)]'

@@ -3,7 +3,7 @@ import { ArrowRightIcon, PlusIcon, MinusIcon, CloseIcon } from './Icons';
 import { formatRupiah } from '../config/store';
 
 const HERO_CONSTELLATION = [
-  // Upper staggered arc (6 bottles)
+  // Upper staggered arc (7 bottles)
   {
     id: 'mr-crush-special-edition',
     shortLabel: 'Mr. Crush',
@@ -14,7 +14,7 @@ const HERO_CONSTELLATION = [
       'Mr. Crush Special Edition dengan aroma maskulin yang segar dan hangat untuk menemani aktivitas harian Anda.',
     canvasClass: 'from-[#F4EFE2] via-[#FAF6EE] to-[#F1ECE2]',
     haloColor: 'rgba(227, 212, 179, 0.68)',
-    pos: { left: '9%', top: '11%', rotate: -6, scale: 0.9, depth: 0.9 },
+    pos: { left: '8%', top: '12%', rotate: -6, scale: 0.9, depth: 0.9 },
     delay: '0.2s',
   },
   {
@@ -27,7 +27,7 @@ const HERO_CONSTELLATION = [
       'Sentuhan pear, mawar, dan white musk dalam seri BC 50ml yang lembut namun berkelas untuk kencan dan acara formal.',
     canvasClass: 'from-[#F5E7EC] via-[#FAF1F4] to-[#F4EFE9]',
     haloColor: 'rgba(231, 199, 211, 0.65)',
-    pos: { left: '25%', top: '7%', rotate: 4, scale: 0.92, depth: 0.95 },
+    pos: { left: '22%', top: '8%', rotate: 4, scale: 0.92, depth: 0.95 },
     delay: '0.5s',
   },
   {
@@ -40,8 +40,24 @@ const HERO_CONSTELLATION = [
       'Botol kaca kristal Signature dengan aroma bergamot Italia, white tea, dan cedarwood yang rapi dan percaya diri.',
     canvasClass: 'from-[#EAF0F4] via-[#F4F7FA] to-[#F1EFEA]',
     haloColor: 'rgba(195, 214, 230, 0.7)',
-    pos: { left: '41%', top: '5%', rotate: -3, scale: 0.98, depth: 1.05 },
+    pos: { left: '36%', top: '5%', rotate: -3, scale: 0.98, depth: 1.05 },
     delay: '0.8s',
+  },
+  {
+    id: 'fiore-the-lantis',
+    variantMatch: '50ml (Fiore Signature)',
+    heroImage: '/images/scentplus/FIORE-SIGNATURE-50ml.png',
+    displayTitle: 'Fiore Signature',
+    shortLabel: 'Fiore Signature',
+    watermark: 'FIORE SIGNATURE',
+    eyebrow: 'Signature 50ml · Fruity Floral Amber',
+    headline: 'Cerah, Floral Modern & Hangat Memikat',
+    subcopy:
+      'Fiore Signature memadukan apricot, orange blossom, freesia, serta sentuhan hangat brown sugar dan dry amber yang tahan hingga 12 jam.',
+    canvasClass: 'from-[#F6EAE0] via-[#FBF3EC] to-[#F4EFE8]',
+    haloColor: 'rgba(232, 180, 134, 0.72)',
+    pos: { left: '50%', top: '5%', rotate: 1, scale: 0.96, depth: 1.06 },
+    delay: '0.95s',
   },
   {
     id: 'staycation',
@@ -53,7 +69,7 @@ const HERO_CONSTELLATION = [
       'Bergamot, praline, dan vanilla bean yang lembut namun meninggalkan jejak manis memikat hingga 12 jam.',
     canvasClass: 'from-[#E2EFE9] via-[#EFF6F2] to-[#F6F1E8]',
     haloColor: 'rgba(187, 222, 207, 0.65)',
-    pos: { left: '58%', top: '6%', rotate: 4, scale: 0.98, depth: 1.05 },
+    pos: { left: '64%', top: '6%', rotate: 4, scale: 0.98, depth: 1.05 },
     delay: '1.1s',
   },
   {
@@ -66,7 +82,7 @@ const HERO_CONSTELLATION = [
       'Perpaduan grapefruit, cinnamon, dan amberwood berdaya tahan tinggi yang memancarkan aura tenang dan dewasa.',
     canvasClass: 'from-[#F2ECE0] via-[#F8F4EC] to-[#EFECE5]',
     haloColor: 'rgba(224, 208, 179, 0.65)',
-    pos: { left: '75%', top: '8%', rotate: -4, scale: 0.92, depth: 0.95 },
+    pos: { left: '78%', top: '8%', rotate: -4, scale: 0.92, depth: 0.95 },
     delay: '1.5s',
   },
   {
@@ -79,11 +95,11 @@ const HERO_CONSTELLATION = [
       'Lemon, sea salt, dan cedar kering yang rapi dan menenangkan untuk aktivitas harian maupun travelling.',
     canvasClass: 'from-[#E0ECF2] via-[#EFF5F8] to-[#F3F2EC]',
     haloColor: 'rgba(184, 212, 228, 0.65)',
-    pos: { left: '91%', top: '12%', rotate: 5, scale: 0.9, depth: 0.9 },
+    pos: { left: '92%', top: '12%', rotate: 5, scale: 0.9, depth: 0.9 },
     delay: '1.9s',
   },
 
-  // Lower staggered foreground wave (6 bottles)
+  // Lower staggered foreground wave (6 bottles centered in upper valleys)
   {
     id: 'bc-925',
     shortLabel: '925 BC',
@@ -94,7 +110,7 @@ const HERO_CONSTELLATION = [
       '925 BC Edition memadukan bergamot, tea leaf, dan cedarwood untuk performa bersih yang tahan hingga 10 jam.',
     canvasClass: 'from-[#D9EBE4] via-[#EBF4F0] to-[#F4F1E8]',
     haloColor: 'rgba(176, 214, 199, 0.68)',
-    pos: { left: '11%', top: '51%', rotate: 5, scale: 0.98, depth: 1.2 },
+    pos: { left: '14%', top: '51%', rotate: 5, scale: 0.98, depth: 1.2 },
     delay: '0.4s',
   },
   {
@@ -107,7 +123,7 @@ const HERO_CONSTELLATION = [
       'Saffron, smoky leather, dan dark oud dirancang untuk aura percaya diri dengan proyeksi kuat hingga 12 jam.',
     canvasClass: 'from-[#E2E5E9] via-[#EFEFEF] to-[#F3EFE8]',
     haloColor: 'rgba(199, 204, 212, 0.7)',
-    pos: { left: '26%', top: '46%', rotate: -4, scale: 1.02, depth: 1.28 },
+    pos: { left: '28.5%', top: '46%', rotate: -4, scale: 1.02, depth: 1.28 },
     delay: '0.9s',
   },
   {
@@ -120,7 +136,7 @@ const HERO_CONSTELLATION = [
       'Edisi terbaru Dominant dengan black pepper, smoky woods, dan dark amber untuk proyeksi kuat hingga 12 jam.',
     canvasClass: 'from-[#EFE2D5] via-[#F7EFE6] to-[#ECEAE6]',
     haloColor: 'rgba(227, 185, 142, 0.72)',
-    pos: { left: '42%', top: '41%', rotate: 2, scale: 1.1, depth: 1.42 },
+    pos: { left: '43%', top: '41%', rotate: 2, scale: 1.1, depth: 1.42 },
     delay: '0s',
   },
   {
@@ -133,7 +149,7 @@ const HERO_CONSTELLATION = [
       'Elite Proplayer Extrait de Parfum dirancang dengan karakter spicy amber yang kuat dan tahan lama sepanjang acara.',
     canvasClass: 'from-[#F5E6D3] via-[#FAF0E4] to-[#F2ECE4]',
     haloColor: 'rgba(235, 182, 120, 0.72)',
-    pos: { left: '58%', top: '42%', rotate: -2, scale: 1.08, depth: 1.38 },
+    pos: { left: '57%', top: '42%', rotate: -2, scale: 1.08, depth: 1.38 },
     delay: '0.6s',
   },
   {
@@ -146,7 +162,7 @@ const HERO_CONSTELLATION = [
       'Botol baru Side Effect Wild dengan perpaduan kayu manis, rum accord, dan Madagascar vanilla yang memikat di momen malam.',
     canvasClass: 'from-[#D9EFE2] via-[#ECF6F0] to-[#F2F1EA]',
     haloColor: 'rgba(167, 217, 186, 0.68)',
-    pos: { left: '74%', top: '47%', rotate: 3, scale: 1.02, depth: 1.28 },
+    pos: { left: '71.5%', top: '47%', rotate: 3, scale: 1.02, depth: 1.28 },
     delay: '1.2s',
   },
   {
@@ -159,7 +175,7 @@ const HERO_CONSTELLATION = [
       'Saffron, praline, dan ambergris dalam seri BC 50ml dengan ketahanan ekstra untuk penampilan berkelas.',
     canvasClass: 'from-[#EFE8DF] via-[#F7F3EC] to-[#EFECE7]',
     haloColor: 'rgba(218, 201, 176, 0.65)',
-    pos: { left: '90%', top: '51%', rotate: -5, scale: 0.96, depth: 1.18 },
+    pos: { left: '86%', top: '51%', rotate: -5, scale: 0.96, depth: 1.18 },
     delay: '1.7s',
   },
 ];
@@ -199,9 +215,17 @@ export default function HeroSection({
   const lineup = HERO_CONSTELLATION.map((item) => {
     const product = products.find((p) => p.id === item.id);
     const variant50 =
+      (item.variantMatch &&
+        product?.variants.find((v) => v.size === item.variantMatch)) ||
       product?.variants.find((v) => v.size.includes('50ml')) ||
       product?.variants[product.variants.length - 1];
-    return { ...item, product, variant: variant50 };
+    return {
+      ...item,
+      product,
+      variant: variant50,
+      displayImage: item.heroImage || variant50?.image,
+      displayName: item.displayTitle || product?.name,
+    };
   }).filter((item) => item.product && item.variant);
 
   const selectedItem = lineup.find((item) => item.id === selectedId) || null;
@@ -257,7 +281,7 @@ export default function HeroSection({
                 {activeSlide === 1
                   ? 'Promo Spesial · Gratis Vial 5ml'
                   : selectedItem
-                  ? `${selectedItem.product.name} · 50ml`
+                  ? `${selectedItem.displayName} · 50ml`
                   : 'Klik botol untuk detail'}
               </span>
             </div>
@@ -267,7 +291,7 @@ export default function HeroSection({
                 <button
                   type="button"
                   onClick={() => setSelectedId(null)}
-                  className="inline-flex items-center gap-1.5 min-h-9 px-3.5 rounded-full bg-white/90 hover:bg-white text-xs font-bold text-[var(--color-ink-950)] border border-white shadow-xs transition-all"
+                  className="hidden sm:inline-flex items-center gap-1.5 min-h-9 px-3.5 rounded-full bg-white/90 hover:bg-white text-xs font-bold text-[var(--color-ink-950)] border border-white shadow-xs transition-all"
                 >
                   <CloseIcon className="w-3.5 h-3.5" />
                   <span>Tutup Detail</span>
@@ -284,7 +308,7 @@ export default function HeroSection({
                   role="tab"
                   aria-selected={activeSlide === 0}
                   onClick={() => setActiveSlide(0)}
-                  className={`flex-1 sm:flex-none min-h-9 px-3 py-1 rounded-full text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-900)] focus-visible:ring-offset-1 ${
+                  className={`flex-1 sm:flex-none min-h-9 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-900)] focus-visible:ring-offset-1 ${
                     activeSlide === 0
                       ? 'bg-[var(--color-ink-950)] text-white'
                       : 'text-[var(--color-ink-700)] hover:text-[var(--color-ink-950)]'
@@ -300,7 +324,7 @@ export default function HeroSection({
                     setSelectedId(null);
                     setActiveSlide(1);
                   }}
-                  className={`flex-1 sm:flex-none min-h-9 px-3 py-1 rounded-full text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-900)] focus-visible:ring-offset-1 ${
+                  className={`flex-1 sm:flex-none min-h-9 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-900)] focus-visible:ring-offset-1 ${
                     activeSlide === 1
                       ? 'bg-[#153E30] text-white'
                       : 'text-[var(--color-ink-700)] hover:text-[var(--color-ink-950)]'
@@ -392,7 +416,7 @@ export default function HeroSection({
             </div>
           ) : (
             <>
-              {/* DESKTOP / TABLET: Abstract Floating Constellation Stage (11 Bottles) */}
+              {/* DESKTOP / TABLET: Abstract Floating Constellation Stage (13 Bottles) */}
           <div
             role="group"
             aria-label="Koleksi botol parfum Scentplus 50ml"
@@ -401,7 +425,7 @@ export default function HeroSection({
             {lineup.map((item) => {
               const isSelected = selectedId === item.id;
               const hasSelection = selectedId !== null;
-              const isPriorityBottle = ['925-signature', 'staycation', 'dominant-wild', 'elite'].includes(item.id);
+              const isPriorityBottle = ['925-signature', 'fiore-the-lantis', 'staycation', 'dominant-wild', 'elite'].includes(item.id);
               const px = pointer.x * 7 * item.pos.depth;
               const py = pointer.y * 5 * item.pos.depth;
 
@@ -455,8 +479,8 @@ export default function HeroSection({
                       style={{ animationDelay: item.delay }}
                     >
                       <img
-                        src={item.variant.image}
-                        alt={`Botol parfum Scentplus ${item.product.name} 50ml`}
+                        src={item.displayImage}
+                        alt={`Botol parfum Scentplus ${item.displayName} 50ml`}
                         width="160"
                         height="200"
                         loading="eager"
@@ -526,8 +550,8 @@ export default function HeroSection({
                       style={{ animationDelay: item.delay }}
                     >
                       <img
-                        src={item.variant.image}
-                        alt={`Botol parfum Scentplus ${item.product.name} 50ml`}
+                        src={item.displayImage}
+                        alt={`Botol parfum Scentplus ${item.displayName} 50ml`}
                         width="110"
                         height="130"
                         loading={idx >= 6 ? 'lazy' : 'eager'}
@@ -565,9 +589,20 @@ export default function HeroSection({
               >
                 {/* Left Copy Card */}
                 <div className="animate-hero-copy max-w-lg bg-white/95 rounded-2xl p-4 sm:p-5 border border-white shadow-[0_12px_28px_rgba(17,19,21,0.1)]">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--color-accent-900)]">
-                    {selectedItem.eyebrow}
-                  </p>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--color-accent-900)] pt-1 sm:pt-0">
+                      {selectedItem.eyebrow}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(null)}
+                      aria-label="Tutup detail parfum"
+                      className="sm:hidden inline-flex items-center gap-1 min-h-8 px-2.5 rounded-full bg-[var(--color-surface-100)] text-[11px] font-bold text-[var(--color-ink-900)] shrink-0"
+                    >
+                      <CloseIcon className="w-3 h-3" />
+                      <span>Tutup</span>
+                    </button>
+                  </div>
                   <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-[28px] font-extrabold text-[var(--color-ink-950)] leading-tight mt-1">
                     {selectedItem.headline}
                   </h1>
@@ -610,8 +645,8 @@ export default function HeroSection({
                     aria-label={`Lihat detail aroma ${selectedItem.product.name}`}
                   >
                     <img
-                      src={selectedItem.variant.image}
-                      alt={`${selectedItem.product.name} ${selectedItem.variant.size}`}
+                      src={selectedItem.displayImage}
+                      alt={`${selectedItem.displayName} ${selectedItem.variant.size}`}
                       width="110"
                       height="110"
                       className="w-full h-full object-contain"
@@ -623,7 +658,7 @@ export default function HeroSection({
                         {selectedItem.product.gender} &middot; {selectedItem.variant.size}
                       </p>
                       <p className="text-sm font-bold text-[var(--color-ink-950)] leading-snug truncate">
-                        {selectedItem.product.name}
+                        {selectedItem.displayName}
                       </p>
                       <p className="text-xs font-bold text-[var(--color-ink-700)] mt-0.5">
                         {formatRupiah(selectedItem.variant.price)}

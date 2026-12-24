@@ -34,6 +34,7 @@ export const AVAILABLE_BOTTLE_IMAGES = [
   { label: 'Elite 35ml', url: '/images/scentplus/ELITE-35ml.png' },
   { label: 'Elite 50ml', url: '/images/scentplus/ELITE-50ml-v2.png' },
   { label: 'Elite 100ml', url: '/images/scentplus/ELITE-100ml-v2.png' },
+  { label: 'Fiore Signature 50ml (Cutout)', url: '/images/scentplus/FIORE-SIGNATURE-50ml.png' },
   { label: 'DUO ELITE DW 50ml + Elite 35ml', url: '/images/scentplus/DUO-ELITE-DW50-E35.jpg' },
   { label: 'DUO ELITE DW 50ml + Elite 50ml', url: '/images/scentplus/DUO-ELITE-DW50-E50.jpg' },
   { label: 'DUO ELITE DW 100ml + Elite 50ml', url: '/images/scentplus/DUO-ELITE-DW100-E50.jpg' },
@@ -199,6 +200,7 @@ const DEFAULT_MARKETPLACE_URLS = {
 function resolveFreshImageUrl(url, variantSize = '') {
   if (url === '/images/scentplus/ELITE-50ml.png') return '/images/scentplus/ELITE-50ml-v2.png';
   if (url === '/images/scentplus/ELITE-100ml.png') return '/images/scentplus/ELITE-100ml-v2.png';
+  if (url === '/images/scentplus/FIORE-SIGNATURE-50ml.jpg') return '/images/scentplus/FIORE-SIGNATURE-50ml.png';
   if (url === '/images/scentplus/DUO-ELITE-BUNDLE.jpg') {
     if (/50ml.*35ml/i.test(variantSize)) return '/images/scentplus/DUO-ELITE-DW50-E35.jpg';
     if (/100ml.*50ml/i.test(variantSize)) return '/images/scentplus/DUO-ELITE-DW100-E50.jpg';
