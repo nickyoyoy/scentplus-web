@@ -132,8 +132,8 @@ input[type="search"]::-ms-reveal {
 
 @keyframes heroCopyReveal {
   0% {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    opacity: 1;
+    transform: translate3d(0, 8px, 0);
   }
   100% {
     opacity: 1;
@@ -143,8 +143,8 @@ input[type="search"]::-ms-reveal {
 
 @keyframes heroWatermarkSlide {
   0% {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.97);
+    opacity: 0.78;
+    transform: translate3d(0, 10px, 0) scale(0.99);
   }
   100% {
     opacity: 0.85;

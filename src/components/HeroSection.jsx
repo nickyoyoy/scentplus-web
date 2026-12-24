@@ -235,7 +235,7 @@ export default function HeroSection({
     : 0;
 
   return (
-    <section id="beranda" className="pt-4 sm:pt-5 pb-6 sm:pb-10">
+    <section id="beranda" className="pt-3 sm:pt-3.5 pb-6 sm:pb-8">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div
           onMouseEnter={() => setIsPaused(true)}
@@ -244,10 +244,10 @@ export default function HeroSection({
             setIsPaused(false);
             handlePointerLeave();
           }}
-          className={`relative overflow-hidden rounded-[24px] sm:rounded-[30px] bg-gradient-to-br ${activeCanvas} transition-colors duration-700 min-h-[430px] sm:min-h-[480px] lg:min-h-[520px] flex flex-col justify-between border border-black/[0.04]`}
+          className={`relative overflow-hidden rounded-[24px] sm:rounded-[30px] bg-gradient-to-br ${activeCanvas} transition-colors duration-700 min-h-[420px] sm:min-h-[440px] lg:min-h-[430px] flex flex-col justify-between border border-black/[0.04]`}
         >
           {/* Top Status & Slide Switcher Row */}
-          <div className="relative z-30 flex items-center justify-between gap-2 px-5 sm:px-7 lg:px-9 pt-5 sm:pt-6 flex-wrap">
+          <div className="relative z-30 flex items-center justify-between gap-2 px-5 sm:px-7 lg:px-9 pt-3.5 sm:pt-4 flex-wrap">
             <div className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-white text-xs font-bold text-[var(--color-ink-950)] shadow-2xs">
               <span
                 className="w-2 h-2 rounded-full bg-[var(--color-accent-900)]"
@@ -396,11 +396,12 @@ export default function HeroSection({
           <div
             role="group"
             aria-label="Koleksi botol parfum Scentplus 50ml"
-            className="hidden md:block relative z-10 w-full h-[310px] lg:h-[340px] my-1"
+            className="hidden md:block relative z-10 w-full h-[270px] lg:h-[276px] xl:h-[296px] my-0.5"
           >
             {lineup.map((item) => {
               const isSelected = selectedId === item.id;
               const hasSelection = selectedId !== null;
+              const isPriorityBottle = ['925-signature', 'staycation', 'dominant-wild', 'elite'].includes(item.id);
               const px = pointer.x * 7 * item.pos.depth;
               const py = pointer.y * 5 * item.pos.depth;
 
@@ -458,7 +459,10 @@ export default function HeroSection({
                         alt={`Botol parfum Scentplus ${item.product.name} 50ml`}
                         width="160"
                         height="200"
-                        className={`w-24 h-28 lg:w-28 lg:h-34 object-contain transition-all duration-300 ${
+                        loading="eager"
+                        decoding="async"
+                        fetchPriority={isPriorityBottle ? 'high' : 'auto'}
+                        className={`w-22 h-26 lg:w-[96px] lg:h-[112px] xl:w-[104px] xl:h-[120px] object-contain transition-all duration-300 ${
                           isSelected
                             ? 'drop-shadow-[0_24px_24px_rgba(17,19,21,0.28)]'
                             : 'drop-shadow-[0_14px_16px_rgba(17,19,21,0.18)] group-hover:drop-shadow-[0_20px_22px_rgba(17,19,21,0.24)]'
@@ -553,7 +557,7 @@ export default function HeroSection({
           </div>
 
           {/* Bottom Row: Overview Bar OR Revealed 2 Detail Cards */}
-          <div className="relative z-30 px-5 sm:px-7 lg:px-9 pb-5 sm:pb-7 lg:pb-8">
+          <div className="relative z-30 px-5 sm:px-7 lg:px-9 pb-3.5 sm:pb-4">
             {selectedItem ? (
               <div
                 key={`detail-${selectedItem.id}`}
@@ -675,7 +679,7 @@ export default function HeroSection({
               </div>
             ) : (
               /* Clean Overview Bar before a bottle is clicked */
-              <div className="animate-hero-copy bg-white/95 rounded-2xl px-4 py-3.5 sm:px-6 sm:py-4 border border-white shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="animate-hero-copy bg-white/95 rounded-2xl px-4 py-3 sm:px-5 sm:py-3 border border-white shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h1 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-[var(--color-ink-950)] leading-snug">
                     Extrait de Parfum Tahan Lama untuk Setiap Momen
