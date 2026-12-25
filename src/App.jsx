@@ -16,7 +16,7 @@ import {
   InfoModal,
 } from './components/DrawersAndModals';
 import Footer from './components/Footer';
-import { ArrowRightIcon, BagIcon } from './components/Icons';
+import { ArrowRightIcon, BagIcon, WhatsAppIcon } from './components/Icons';
 import { CATEGORIES } from './data/catalog';
 import { STORE_CONFIG, formatRupiah } from './config/store';
 import { getCachedStoreData, loadStoreData, recordFavoriteEvent } from './lib/storeRepository';
@@ -453,7 +453,7 @@ export default function App() {
   return (
     <div
       className={`min-h-dvh flex flex-col bg-white text-[var(--color-ink-950)] ${
-        cartCount > 0 ? 'pb-24 lg:pb-0' : ''
+        cartCount > 0 ? 'pb-24 lg:pb-0' : 'pb-20 lg:pb-0'
       }`}
     >
       <Header
@@ -464,6 +464,7 @@ export default function App() {
         }}
         cartCount={cartCount}
         wishlistCount={wishlist.length}
+        whatsappCsNumber={storeSettings?.whatsappCsNumber}
         onOpenCart={() => setCartOpen(true)}
         onOpenWishlist={() => setWishlistOpen(true)}
         onOpenInfo={(topic) => setInfoTopic(topic)}
@@ -648,6 +649,7 @@ export default function App() {
         storeSettings={storeSettings}
         onClose={handleCloseInspect}
         onAdd={handleAddToCart}
+        onNotify={showToast}
       />
 
       <CartDrawer
@@ -705,15 +707,29 @@ export default function App() {
         </div>
       )}
 
+      {/* Mobile Floating Chat CS Pill (shown when cart is empty so it never collides with sticky cart bar) */}
+      {cartCount === 0 && !cartOpen && !wishlistOpen && !inspected && !infoTopic && (
+        <a
+          href={`https://wa.me/${storeSettings?.whatsappCsNumber || STORE_CONFIG.whatsappCsNumber}?text=${encodeURIComponent(
+            'Halo CS SCENTPLUS, saya ingin konsultasi pilihan aroma parfum.'
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat CS WhatsApp Scentplus"
+          style={{ bottom: 'max(0.875rem, env(safe-area-inset-bottom))' }}
+          className="fixed right-4 z-40 lg:hidden inline-flex items-center gap-2 min-h-12 px-4 rounded-full bg-[#15803D] text-white text-sm font-bold shadow-[0_10px_24px_rgba(21,128,61,0.34)] active:scale-[0.97] transition-transform"
+        >
+          <WhatsAppIcon className="w-5 h-5" />
+          <span>Chat CS</span>
+        </a>
+      )}
+
       {toast && (
         <div
           role="status"
           aria-live="polite"
           style={{
-            bottom:
-              cartCount > 0
-                ? 'calc(4.75rem + max(0.875rem, env(safe-area-inset-bottom)))'
-                : 'max(1.25rem, env(safe-area-inset-bottom))',
+            bottom: 'calc(4.75rem + max(0.875rem, env(safe-area-inset-bottom)))',
           }}
           className="fixed left-4 right-4 sm:left-auto sm:right-5 lg:!bottom-5 z-50 sm:max-w-sm px-4 py-3 rounded-xl bg-[var(--color-ink-950)] text-white text-sm font-medium shadow-lg"
         >

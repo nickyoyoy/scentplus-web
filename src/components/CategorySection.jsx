@@ -106,17 +106,38 @@ export default function CategorySection({
                   />
 
                   <div
-                    className="animate-cat-float relative z-10 transition-transform duration-300 group-hover:-translate-y-2 group-hover:scale-110 group-hover:rotate-2"
+                    className="animate-cat-float relative z-10 flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-2 group-hover:scale-110 group-hover:rotate-2"
                     style={{ animationDelay: `${idx * 0.65}s` }}
                   >
-                    <img
-                      src={cat.image}
-                      alt={cat.alt}
-                      width="110"
-                      height="110"
-                      loading="lazy"
-                      className="w-22 h-24 sm:w-24 sm:h-28 object-contain drop-shadow-[0_14px_16px_rgba(17,19,21,0.18)]"
-                    />
+                    {cat.id === 'bundling' ? (
+                      <div className="relative w-28 sm:w-32 h-24 sm:h-28 flex items-end justify-center">
+                        <img
+                          src="/images/scentplus/DOMINANT%20WILD%2035ml.png"
+                          alt="Paket Bundling Dominant Wild"
+                          width="90"
+                          height="110"
+                          loading="lazy"
+                          className="w-[62px] sm:w-[70px] h-[82px] sm:h-[94px] object-contain -rotate-8 -mr-5 drop-shadow-[0_12px_14px_rgba(17,19,21,0.18)]"
+                        />
+                        <img
+                          src="/images/scentplus/ELITE-50ml-v2.png"
+                          alt="Paket Bundling Elite"
+                          width="90"
+                          height="110"
+                          loading="lazy"
+                          className="relative z-10 w-[64px] sm:w-[72px] h-[86px] sm:h-[98px] object-contain rotate-6 drop-shadow-[0_14px_16px_rgba(17,19,21,0.22)]"
+                        />
+                      </div>
+                    ) : (
+                      <img
+                        src={cat.image}
+                        alt={cat.alt}
+                        width="110"
+                        height="110"
+                        loading="lazy"
+                        className="w-22 h-24 sm:w-24 sm:h-28 object-contain drop-shadow-[0_14px_16px_rgba(17,19,21,0.18)]"
+                      />
+                    )}
                   </div>
 
                   <div

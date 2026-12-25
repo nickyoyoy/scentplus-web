@@ -10,6 +10,7 @@ import {
   TikTokIcon,
   ClockIcon,
   CheckCircleIcon,
+  ShareIcon,
 } from './Icons';
 import {
   STORE_CONFIG,
@@ -73,17 +74,51 @@ export function ScentDetailModal({
   storeSettings = STORE_CONFIG,
   onClose,
   onAdd,
+  onNotify,
 }) {
   useEscapeToClose(Boolean(product), onClose);
   const [selectedVariant, setSelectedVariant] = useState(initialVariant || product?.variants[0]);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (product) {
       setSelectedVariant(initialVariant || product.variants[product.variants.length - 1]);
+      setCopied(false);
     }
   }, [product, initialVariant]);
 
   if (!product || !selectedVariant) return null;
+
+  const shareUrl = `${window.location.origin}/produk/${encodeURIComponent(product.id)}`;
+  const handleShare = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: `${product.name} — SCENTPLUS`,
+          text: `Cek varian parfum ${product.name} (${selectedVariant.size}) dari SCENTPLUS Official:`,
+          url: shareUrl,
+        });
+        return;
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = shareUrl;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+    setCopied(true);
+    onNotify?.(`Link ${product.name} berhasil disalin.`);
+    window.setTimeout(() => setCopied(false), 2200);
+  };
 
   const waNumber = storeSettings.whatsappCsNumber || STORE_CONFIG.whatsappCsNumber;
   const quickWaUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
@@ -115,14 +150,38 @@ export function ScentDetailModal({
               {product.name}
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup detail parfum"
-            className="w-11 h-11 rounded-xl flex items-center justify-center text-[var(--color-ink-700)] hover:bg-[var(--color-surface-100)]"
-          >
-            <CloseIcon className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleShare}
+              aria-label={`Bagikan link ${product.name}`}
+              className={`inline-flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-xl border text-xs font-semibold transition-colors ${
+                copied
+                  ? 'border-[#15803D]/30 bg-[#EAF5F0] text-[#153E30]'
+                  : 'border-[var(--color-border-subtle)] bg-white text-[var(--color-ink-800)] hover:border-[var(--color-ink-950)]'
+              }`}
+            >
+              {copied ? (
+                <>
+                  <CheckCircleIcon className="w-4 h-4 text-[#15803D]" />
+                  <span>Disalin</span>
+                </>
+              ) : (
+                <>
+                  <ShareIcon className="w-4 h-4" />
+                  <span className="hidden sm:inline">Bagikan</span>
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup detail parfum"
+              className="w-11 h-11 rounded-xl flex items-center justify-center text-[var(--color-ink-700)] hover:bg-[var(--color-surface-100)]"
+            >
+              <CloseIcon className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-6">

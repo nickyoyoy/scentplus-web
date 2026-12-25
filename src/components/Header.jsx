@@ -16,6 +16,7 @@ export default function Header({
   onSearchChange,
   cartCount,
   wishlistCount,
+  whatsappCsNumber,
   onOpenCart,
   onOpenWishlist,
   onOpenInfo,
@@ -33,7 +34,7 @@ export default function Header({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileMenuOpen]);
 
-  const directCsUrl = `https://wa.me/${STORE_CONFIG.whatsappCsNumber}?text=${encodeURIComponent(
+  const directCsUrl = `https://wa.me/${whatsappCsNumber || STORE_CONFIG.whatsappCsNumber}?text=${encodeURIComponent(
     'Halo CS Scentplus, saya ingin konsultasi pilihan aroma parfum.'
   )}`;
 
