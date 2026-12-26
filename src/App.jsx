@@ -10,6 +10,10 @@ import {
   MarketplaceBanner,
 } from './components/PromoBanners';
 import {
+  BrandTrustSection,
+  FaqSection,
+} from './components/BrandAndFaqSections';
+import {
   ScentDetailModal,
   CartDrawer,
   WishlistDrawer,
@@ -634,7 +638,14 @@ export default function App() {
           onInspect={handleInspectProduct}
         />
 
-        {/* 7. Compact Marketplace & WACommerce Banner */}
+        {/* 7. Profil Brand & Jaminan Aman + FAQ On-Page */}
+        <BrandTrustSection storeSettings={storeSettings} />
+        <FaqSection
+          storeSettings={storeSettings}
+          onOpenSampleClaim={openSampleClaimWhatsApp}
+        />
+
+        {/* 8. Compact Marketplace & WACommerce Banner */}
         <MarketplaceBanner onOpenCart={() => setCartOpen(true)} />
       </main>
 

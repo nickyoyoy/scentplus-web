@@ -137,7 +137,7 @@ export default function ScentFinder({ products = PRODUCTS, onAdd, onInspect }) {
   }, [products, aroma, activity, environment]);
 
   return (
-    <section id="scent-finder" className="py-6 sm:py-8">
+    <section id="scent-finder" className="scroll-mt-32 py-6 sm:py-8">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-[24px] sm:rounded-[28px] border border-[var(--color-border-subtle)] bg-[var(--color-surface-50)] p-4 sm:p-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">

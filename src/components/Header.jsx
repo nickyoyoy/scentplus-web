@@ -227,22 +227,20 @@ export default function Header({
 
           <ul className="flex items-center gap-6 font-medium text-[var(--color-ink-600)]">
             <li>
-              <button
-                type="button"
-                onClick={() => onOpenInfo('tentang')}
+              <a
+                href="#tentang-kami"
                 className="py-2 hover:text-[var(--color-ink-950)] transition-colors"
               >
                 Tentang Kami
-              </button>
+              </a>
             </li>
             <li>
-              <button
-                type="button"
-                onClick={() => onOpenInfo('faq')}
+              <a
+                href="#faq"
                 className="py-2 hover:text-[var(--color-ink-950)] transition-colors"
               >
                 FAQ &amp; Garansi
-              </button>
+              </a>
             </li>
             <li className="flex items-center gap-3 pl-3 border-l border-[var(--color-border-subtle)]">
               <a
@@ -318,28 +316,22 @@ export default function Header({
               </button>
             </li>
             <li className="border-t border-[var(--color-surface-100)] my-1.5 pt-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenInfo('tentang');
-                }}
+              <a
+                href="#tentang-kami"
+                onClick={() => setMobileMenuOpen(false)}
                 className="w-full text-left flex items-center min-h-11 px-3 rounded-xl text-sm font-medium text-[var(--color-ink-700)] hover:bg-[var(--color-surface-100)]"
               >
                 Tentang Scentplus
-              </button>
+              </a>
             </li>
             <li>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenInfo('faq');
-                }}
+              <a
+                href="#faq"
+                onClick={() => setMobileMenuOpen(false)}
                 className="w-full text-left flex items-center min-h-11 px-3 rounded-xl text-sm font-medium text-[var(--color-ink-700)] hover:bg-[var(--color-surface-100)]"
               >
                 FAQ &amp; Garansi Pecah
-              </button>
+              </a>
             </li>
             <li>
               <a

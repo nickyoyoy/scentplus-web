@@ -113,22 +113,14 @@ export default function Footer({ onOpenInfo, onSelectCategory }) {
                 </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenInfo('tentang')}
-                  className="hover:text-[var(--color-ink-950)]"
-                >
+                <a href="#tentang-kami" className="hover:text-[var(--color-ink-950)]">
                   Tentang Scentplus
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenInfo('faq')}
-                  className="hover:text-[var(--color-ink-950)]"
-                >
+                <a href="#faq" className="hover:text-[var(--color-ink-950)]">
                   FAQ &amp; Garansi
-                </button>
+                </a>
               </li>
               <li>
                 <button
